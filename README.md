@@ -57,9 +57,10 @@ A reader that finds any error serves `canopy-default` alone and reports the erro
 
 ### Props every widget accepts
 
-The schema types four props on every widget:
+The schema types five props on every widget:
 - `hoverLabel`: text shown inside the widget's box while the pointer is on it. Only a widget with a non-empty `props.actions` list shows it.
 - `hoverLabelPlacement`: `bottom-left` (the default), `bottom-right`, `top-left`, `top-right` or `center`. A viewer uses `bottom-left` for a value it doesn't recognize.
+- `hoverLabelAlways`: `true` shows the `hoverLabel` on hover even in a viewer whose hover labels are switched off, for a label that is the only place its text or value appears. Default `false`.
 - `outlineColor`: a CSS color or a ColorRole, for a resting outline drawn just inside the widget's box.
 - `outlineWidth`: the outline's width in authored px, at least 0 (default 2).
 
