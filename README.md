@@ -57,12 +57,13 @@ A reader that finds any error serves `canopy-default` alone and reports the erro
 
 ### Props every widget accepts
 
-The schema types five props on every widget:
+The schema types six props on every widget:
 - `hoverLabel`: text shown inside the widget's box while the pointer is on it. Only a widget with a non-empty `props.actions` list shows it.
 - `hoverLabelPlacement`: `bottom-left` (the default), `bottom-right`, `top-left`, `top-right` or `center`. A viewer uses `bottom-left` for a value it doesn't recognize.
 - `hoverLabelAlways`: `true` shows the `hoverLabel` on hover even in a viewer whose hover labels are switched off, for a label that is the only place its text or value appears. Default `false`.
 - `outlineColor`: a CSS color or a ColorRole, for a resting outline drawn just inside the widget's box.
 - `outlineWidth`: the outline's width in authored px, at least 0 (default 2).
+- `writePasswordHash`: a password the viewer asks for before each of the widget's writes and before each of its actions, as `{ "algorithm": "sha-256", "salt": "...", "digest": "..." }`. For `sha-256`, `digest` is the lowercase hex SHA-256 of the UTF-8 bytes of `salt` followed by the password. The password itself never appears in a screen. A viewer hashes what the operator types and compares; a wrong password writes nothing. A right one lets the write go on as any other write goes, through the viewer's confirmation and approval. A viewer that does not know the `algorithm`, or cannot hash, writes nothing from the widget. Like Phoebus's password, it is a speed bump, not access control: anyone who can read the source screen knows the password.
 
 `hoverLabelPlacement` and `outlineWidth` also accept a macro string, one that contains `$(` or `${`, such as `"$(W)"`. A viewer expands it before using the value.
 
@@ -133,7 +134,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 37/37 | |
+| `tools/check.py` (reference) | Level 2, 39/39 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

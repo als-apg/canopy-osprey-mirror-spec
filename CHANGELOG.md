@@ -4,6 +4,7 @@
 
 - `hoverLabelPlacement` also takes the outside placements `above`, `below`, `left-of` and `right-of`, which a viewer draws over the widget's neighbours. One conformance case uses `above` (35 in all).
 - `hoverLabelAlways` (boolean, default false) is typed on every widget: its `hoverLabel` shows on hover even in a viewer whose hover labels are switched off. Two conformance cases cover it (37 in all).
+- `writePasswordHash` (`algorithm`, `salt`, `digest`) is typed on every widget: a password the viewer asks for before the widget's writes and actions, as a salted hash, so the password itself never appears in a screen. `algorithm` `sha-256` is defined. Two conformance cases cover it (39 in all).
 
 ## 0.2.0
 
