@@ -57,16 +57,28 @@ A reader that finds any error serves `canopy-default` alone and reports the erro
 
 ### Props every widget accepts
 
-The schema types five props on every widget:
-- `hoverLabel`: text shown inside the widget's box while the pointer is on it. Only a widget with a non-empty `props.actions` list shows it.
-- `hoverLabelPlacement`: `bottom-left` (the default), `bottom-right`, `top-left`, `top-right` or `center`. A viewer uses `bottom-left` for a value it doesn't recognize.
+The schema types eleven props on every widget.
+
+Hover label and outline:
+- `hoverLabel`: text shown while the pointer is on the widget. A widget shows it when its actions run on a click (a non-empty `props.actions` list and `actionsOn` `click`), and any widget shows it when `hoverLabelAlways` is set.
+- `hoverLabelPlacement`: inside the widget's box at `bottom-left` (the default), `bottom-right`, `top-left`, `top-right` or `center`, or outside it `above`, `below`, `left-of` or `right-of`, drawn over the widget's neighbours. A viewer uses `bottom-left` for a value it doesn't recognize.
 - `hoverLabelAlways`: `true` shows the `hoverLabel` on hover even in a viewer whose hover labels are switched off, for a label that is the only place its text or value appears. Default `false`.
 - `outlineColor`: a CSS color or a ColorRole, for a resting outline drawn just inside the widget's box.
 - `outlineWidth`: the outline's width in authored px, at least 0 (default 2).
 
-`hoverLabelPlacement` and `outlineWidth` also accept a macro string, one that contains `$(` or `${`, such as `"$(W)"`. A viewer expands it before using the value.
+Actions (see the list below):
+- `actionsOn`: where the widget offers its actions. `click` (the default) runs them on a click. `menu` offers each action as a row at the top of the widget's right-click menu, above the viewer's own rows for the widget, and a click runs nothing. A row runs its one action exactly as a click would run it, under the same deployment gate and write confirmation. A container's menu rows are offered over its own area; a child's menu answers over the child.
+- `actionsAsMenu`: `true`, with `actionsOn` `click` and two or more actions, makes a click open a menu of the actions; only the one picked runs. Default `false`: a click runs every action in order.
 
-`props.actions` is reserved for the list of actions a widget runs on click, in order. Each action has a `type`:
+Alarm cue and writes:
+- `alarmBorder`: `true` draws a border in the alarm severity of the widget's channel, and the disconnected cue while the channel is missing; `false` draws neither. A viewer picks the default for a widget that doesn't set it.
+- `confirmWrites`: `true` asks the operator to confirm each write the widget makes, its own widget's and its actions'. Default `false`.
+- `confirmText`: the sentence that confirmation shows. It opens no confirmation by itself.
+- `enabled`: `false` disables the widget: it writes nothing, its actions don't run, and it is drawn faded. Default `true`.
+
+`hoverLabelPlacement`, `outlineWidth`, `confirmWrites` and `enabled` also accept a macro string, one that contains `$(` or `${`, such as `"$(W)"`. A viewer expands it before using the value.
+
+`props.actions` is reserved for the list of actions a widget runs, in order, on a click (or offers in its right-click menu, with `actionsOn` `menu`). Each action has a `type`:
 - `open_display`: `file`, `target` (`replace`, `tab` or `window`), and optional `macros`, an object of strings passed to the opened screen;
 - `write_pv`: `pvName` and a string or number `value`;
 - `execute`: `command` and an optional `description`;
@@ -77,6 +89,10 @@ The schema types five props on every widget:
 The schema doesn't check the list. A reader that finds a malformed entry ignores the whole list, not just that entry: the actions run as a sequence, and running part of it could do something the author didn't intend.
 
 A runtime must refuse `execute` and `open_file` unless its deployment enables them, since opening a file with the system's default program can run a program. Before it opens an `open_webpage` URL, a runtime must expand its macros and parse it the way a browser does. It opens the URL only if it's relative or its scheme, compared case-insensitively, is `http` or `https`. A protocol-relative URL (`//host/path`) must be refused.
+
+### One group of an embedded screen
+
+An `embedded-display` with a `group` prop shows one group of the screen it loads. After macro expansion, and after any rule that targets `group`, a viewer looks among the embedded screen's top-level widgets (the root's children) for the first `group` or `group-box` whose `name` prop equals it. It then shows only that group's children, shifted so their bounding box starts at the top-left corner, with the screen sized to that box and drawn on the group's background color. When no top-level group has that name, or `group` is empty, it shows the whole screen. A walk that lists a screen's channels without live data follows the `group` as written, before rules, and lists only that group's channels.
 
 ### Semantic rules
 
@@ -133,7 +149,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 37/37 | |
+| `tools/check.py` (reference) | Level 2, 44/44 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
