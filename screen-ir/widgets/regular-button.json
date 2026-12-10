@@ -1,6 +1,6 @@
 {
   "id": "regular-button",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Action button with no PV binding. Use with rules or navigation actions.",
   "supportsPv": false,
   "supportsRules": true,
@@ -49,6 +49,24 @@
       "fontSize": {
         "type": "number",
         "title": "Font Size (px)"
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
       }
     }
   }

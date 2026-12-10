@@ -91,6 +91,14 @@ JSON Schema can't express these rules, so they're defined here. An implementatio
 
 A rule's `formula` may be written with or without the `formula://` prefix; either way it names a formula, it isn't an inline expression. Nested prop values, such as channels inside `waveform-plot` curves, aren't checked yet, and implementations must not report them.
 
+### Text
+
+The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button` and `shell-command-button`) take, beside `fontSize`:
+- `fontWeight`: `normal` (the default) or `bold`.
+- `fontStyle`: `normal` (the default) or `italic`.
+
+A screen doesn't name a font family. The viewer picks the face.
+
 ### Widget definitions
 
 Each file in `screen-ir/widgets/` defines one IR widget type:
@@ -133,7 +141,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 37/37 | |
+| `tools/check.py` (reference) | Level 2, 38/38 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
