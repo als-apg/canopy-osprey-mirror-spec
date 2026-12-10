@@ -72,11 +72,12 @@ The schema types five props on every widget:
 - `execute`: `command` and an optional `description`;
 - `open_webpage`: `url`;
 - `open_file`: `file`;
+- `run_script`: a script the source screen runs in its display program (a Phoebus script action), with an optional `file`, the script file it names (absent for a script kept inside the source screen), and an optional `description`;
 - `close_display`.
 
 The schema doesn't check the list. A reader that finds a malformed entry ignores the whole list, not just that entry: the actions run as a sequence, and running part of it could do something the author didn't intend.
 
-A runtime must refuse `execute` and `open_file` unless its deployment enables them, since opening a file with the system's default program can run a program. Before it opens an `open_webpage` URL, a runtime must expand its macros and parse it the way a browser does. It opens the URL only if it's relative or its scheme, compared case-insensitively, is `http` or `https`. A protocol-relative URL (`//host/path`) must be refused.
+A runtime must refuse `execute`, `run_script` and `open_file` unless its deployment enables them, since opening a file with the system's default program can run a program. Before it opens an `open_webpage` URL, a runtime must expand its macros and parse it the way a browser does. It opens the URL only if it's relative or its scheme, compared case-insensitively, is `http` or `https`. A protocol-relative URL (`//host/path`) must be refused.
 
 ### Semantic rules
 
@@ -147,7 +148,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 39/39 | |
+| `tools/check.py` (reference) | Level 2, 40/40 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

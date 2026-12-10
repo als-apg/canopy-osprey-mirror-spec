@@ -6,6 +6,7 @@
 - `hoverLabelAlways` (boolean, default false) is typed on every widget: its `hoverLabel` shows on hover even in a viewer whose hover labels are switched off. Two conformance cases cover it (37 in all).
 - `fontWeight` (`normal` or `bold`) and `fontStyle` (`normal` or `italic`) beside `fontSize` on the nine widgets that draw text; each of them takes a minor version. One conformance case uses them (38 in all).
 - `text-label` takes `verticalAlign` (`top`, `middle` or `bottom`, default `middle`) and `wordWrap` (boolean, default false). One conformance case uses them (39 in all).
+- The `run_script` action: a script the source screen runs (a Phoebus script action), with an optional `file` and `description`. A runtime refuses it unless its deployment enables it, like `execute`. A reader that doesn't know it ignores the whole action list it is in. One conformance case uses it (40 in all).
 
 ## 0.2.0
 
