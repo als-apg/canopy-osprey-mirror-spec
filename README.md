@@ -99,6 +99,12 @@ The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-
 
 A screen doesn't name a font family. The viewer picks the face.
 
+`text-label` also takes:
+- `verticalAlign`: where the text block sits in the box: `top`, `middle` (the default) or `bottom`.
+- `wordWrap`: `true` breaks lines at spaces to fit the box's width. Default `false`: lines break only where the text has a line break.
+
+Text that doesn't fit the box is cut at the box.
+
 ### Widget definitions
 
 Each file in `screen-ir/widgets/` defines one IR widget type:
@@ -141,7 +147,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 38/38 | |
+| `tools/check.py` (reference) | Level 2, 39/39 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

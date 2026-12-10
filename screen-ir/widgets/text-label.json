@@ -34,6 +34,21 @@
         ],
         "default": "left"
       },
+      "verticalAlign": {
+        "type": "string",
+        "enum": [
+          "top",
+          "middle",
+          "bottom"
+        ],
+        "default": "middle",
+        "description": "Where the text block sits in the label's box."
+      },
+      "wordWrap": {
+        "type": "boolean",
+        "default": false,
+        "description": "true breaks lines at spaces to fit the box's width; false breaks only at authored line breaks."
+      },
       "foregroundColor": {
         "type": "string"
       },
