@@ -9,6 +9,7 @@
 - `actionsAsMenu`, `alarmBorder`, `confirmWrites`, `confirmText` and `enabled`, which converters already write and viewers already read, are typed on every widget and documented.
 - `embedded-display` 1.1.0 takes `group`: it shows only the children of the embedded screen's first top-level `group` or `group-box` with that `name`, or the whole screen when there is none. `group` and `group-box` 1.1.0 take `name`.
 - The README no longer says only a widget with actions shows its `hoverLabel` (`hoverLabelAlways` shows it on any widget), and lists the outside hover label placements. Seven conformance cases cover the new props (44 in all).
+- `writePasswordHash` (`algorithm`, `salt`, `digest`) is typed on every widget: a password the viewer asks for before the widget's writes and actions, as a salted hash, so the password itself never appears in a screen. `algorithm` `sha-256` is defined. Two conformance cases cover it (46 in all).
 
 ## 0.2.0
 
