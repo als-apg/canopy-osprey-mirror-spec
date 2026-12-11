@@ -4,6 +4,11 @@
 
 - `hoverLabelPlacement` also takes the outside placements `above`, `below`, `left-of` and `right-of`, which a viewer draws over the widget's neighbours. One conformance case uses `above` (35 in all).
 - `hoverLabelAlways` (boolean, default false) is typed on every widget: its `hoverLabel` shows on hover even in a viewer whose hover labels are switched off. Two conformance cases cover it (37 in all).
+- `regular-button` 1.1.0 takes `readbackPV`, a state channel the button never writes: its alarm border, its disconnected cue and its right-click channel menu follow it. `supportsPv` is true.
+- `actionsOn` (`click`, the default, or `menu`) is typed on every widget: with `menu`, each of the widget's actions is a row at the top of its right-click menu, run exactly as a click would run it, and a click runs nothing.
+- `actionsAsMenu`, `alarmBorder`, `confirmWrites`, `confirmText` and `enabled`, which converters already write and viewers already read, are typed on every widget and documented.
+- `embedded-display` 1.1.0 takes `group`: it shows only the children of the embedded screen's first top-level `group` or `group-box` with that `name`, or the whole screen when there is none. `group` and `group-box` 1.1.0 take `name`.
+- The README no longer says only a widget with actions shows its `hoverLabel` (`hoverLabelAlways` shows it on any widget), and lists the outside hover label placements. Seven conformance cases cover the new props (44 in all).
 
 ## 0.2.0
 
