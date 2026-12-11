@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - `hoverLabelPlacement` also takes the outside placements `above`, `below`, `left-of` and `right-of`, which a viewer draws over the widget's neighbours. One conformance case uses `above` (35 in all).
 - `hoverLabelAlways` (boolean, default false) is typed on every widget: its `hoverLabel` shows on hover even in a viewer whose hover labels are switched off. Two conformance cases cover it (37 in all).
@@ -10,6 +10,9 @@
 - `embedded-display` 1.1.0 takes `group`: it shows only the children of the embedded screen's first top-level `group` or `group-box` with that `name`, or the whole screen when there is none. `group` and `group-box` 1.1.0 take `name`.
 - The README no longer says only a widget with actions shows its `hoverLabel` (`hoverLabelAlways` shows it on any widget), and lists the outside hover label placements. Seven conformance cases cover the new props (44 in all).
 - `writePasswordHash` (`algorithm`, `salt`, `digest`) is typed on every widget: a password the viewer asks for before the widget's writes and actions, as a salted hash, so the password itself never appears in a screen. `algorithm` `sha-256` is defined. Two conformance cases cover it (46 in all).
+- `fontWeight` (`normal` or `bold`) and `fontStyle` (`normal` or `italic`) beside `fontSize` on the nine widgets that draw text; each of them takes a minor version. One conformance case uses them (47 in all).
+- `text-label` takes `verticalAlign` (`top`, `middle` or `bottom`, default `middle`) and `wordWrap` (boolean, default false). One conformance case uses them (48 in all).
+- The `run_script` action: a script the source screen runs (a Phoebus script action), with an optional `file` and `description`. A runtime refuses it unless its deployment enables it, like `execute`. A reader that doesn't know it ignores the whole action list it is in. One conformance case uses it (49 in all).
 
 ## 0.2.0
 

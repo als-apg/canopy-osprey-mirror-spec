@@ -85,11 +85,12 @@ Alarm cue and writes:
 - `execute`: `command` and an optional `description`;
 - `open_webpage`: `url`;
 - `open_file`: `file`;
+- `run_script`: a script the source screen runs in its display program (a Phoebus script action), with an optional `file`, the script file it names (absent for a script kept inside the source screen), and an optional `description`;
 - `close_display`.
 
 The schema doesn't check the list. A reader that finds a malformed entry ignores the whole list, not just that entry: the actions run as a sequence, and running part of it could do something the author didn't intend.
 
-A runtime must refuse `execute` and `open_file` unless its deployment enables them, since opening a file with the system's default program can run a program. Before it opens an `open_webpage` URL, a runtime must expand its macros and parse it the way a browser does. It opens the URL only if it's relative or its scheme, compared case-insensitively, is `http` or `https`. A protocol-relative URL (`//host/path`) must be refused.
+A runtime must refuse `execute`, `run_script` and `open_file` unless its deployment enables them, since opening a file with the system's default program can run a program. Before it opens an `open_webpage` URL, a runtime must expand its macros and parse it the way a browser does. It opens the URL only if it's relative or its scheme, compared case-insensitively, is `http` or `https`. A protocol-relative URL (`//host/path`) must be refused.
 
 ### One group of an embedded screen
 
@@ -107,6 +108,20 @@ JSON Schema can't express these rules, so they're defined here. An implementatio
 | `color-role-version` | `schemaVersion` is `"1.0"` and a ColorRole appears in a widget's `props`, at any depth, or at a rule position | `/schemaVersion`, once per document |
 
 A rule's `formula` may be written with or without the `formula://` prefix; either way it names a formula, it isn't an inline expression. Nested prop values, such as channels inside `waveform-plot` curves, aren't checked yet, and implementations must not report them.
+
+### Text
+
+The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button` and `shell-command-button`) take, beside `fontSize`:
+- `fontWeight`: `normal` (the default) or `bold`.
+- `fontStyle`: `normal` (the default) or `italic`.
+
+A screen doesn't name a font family. The viewer picks the face.
+
+`text-label` also takes:
+- `verticalAlign`: where the text block sits in the box: `top`, `middle` (the default) or `bottom`.
+- `wordWrap`: `true` breaks lines at spaces to fit the box's width. Default `false`: lines break only where the text has a line break.
+
+Text that doesn't fit the box is cut at the box.
 
 ### Widget definitions
 
@@ -150,7 +165,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 46/46 | |
+| `tools/check.py` (reference) | Level 2, 49/49 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
