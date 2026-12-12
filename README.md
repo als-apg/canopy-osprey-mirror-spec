@@ -111,7 +111,7 @@ A rule's `formula` may be written with or without the `formula://` prefix; eithe
 
 ### Text
 
-The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button` and `shell-command-button`) take, beside `fontSize`:
+The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button` and `pv-byte-led`) take, beside `fontSize`:
 - `fontWeight`: `normal` (the default) or `bold`.
 - `fontStyle`: `normal` (the default) or `italic`.
 
@@ -122,6 +122,14 @@ A screen doesn't name a font family. The viewer picks the face.
 - `wordWrap`: `true` breaks lines at spaces to fit the box's width. Default `false`: lines break only where the text has a line break.
 
 Text that doesn't fit the box is cut at the box.
+
+### Bit labels
+
+A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation` is `vertical`. Each LED has an equal cell: the widget's width divided by `numBits` in a row, its height in a column. The LED of the bit at `shift` comes first (left or top); with `bigEndian` the highest bit comes first. A `square` LED fills its cell. A round LED is a circle at the cell's top-left corner whose diameter is the cell's width in a row and its height in a column.
+
+`labels[k]` names the bit at `shift + k`. A label is drawn in `foregroundColor` and the widget's font, on one line, and text that doesn't fit is cut:
+- On a square LED, the label is centred over the LED. In a row it reads bottom to top. When the label and the LED have a similar brightness, the label is drawn black on a bright LED and white on a dark one. With colour channels from 0 to 1, a colour's brightness is `299 R + 587 G + 114 B`; two brightnesses are similar when they differ by less than 350, and an LED is bright above 410.
+- Beside a round LED, the label sits 4 px from the circle. In a column it is to the right of the circle, centred on it vertically. In a row it is below the circle and reads bottom to top, its end next to the circle.
 
 ### Widget definitions
 
@@ -165,7 +173,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 49/49 | |
+| `tools/check.py` (reference) | Level 2, 50/50 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- `pv-byte-led` 1.1.0 takes `labels`, one per bit from the bit at `shift`; `square`; `bigEndian`, already read by viewers, to draw the highest bit first; and `foregroundColor`, `fontSize`, `fontWeight` and `fontStyle` for the labels. The README defines where a label sits on a square or round LED, in a row or a column. One conformance case uses them (50 in all).
+
 ## 0.3.0
 
 - `hoverLabelPlacement` also takes the outside placements `above`, `below`, `left-of` and `right-of`, which a viewer draws over the widget's neighbours. One conformance case uses `above` (35 in all).
