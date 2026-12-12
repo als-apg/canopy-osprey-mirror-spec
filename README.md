@@ -125,7 +125,7 @@ Text that doesn't fit the box is cut at the box.
 
 ### Bit labels
 
-A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation` is `vertical`. Each LED has an equal cell: the widget's width divided by `numBits` in a row, its height in a column. The LED of the bit at `shift` comes first (left or top); with `bigEndian` the highest bit comes first. A `square` LED fills its cell. A round LED is a circle at the cell's top-left corner whose diameter is the cell's width in a row and its height in a column.
+A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation` is `vertical`. Each LED has an equal cell: the widget's width divided by `numBits` in a row, its height in a column. The LED of the bit at `shift` comes first (left or top); with `bigEndian` the highest bit comes first. A `square` LED fills its cell. A round LED is a circle at the cell's top-left corner whose diameter is the cell's width in a row and its height in a column, but never more than the cell's other side.
 
 `labels[k]` names the bit at `shift + k`. A label is drawn in `foregroundColor` and the widget's font, on one line, and text that doesn't fit is cut:
 - On a square LED, the label is centred over the LED. In a row it reads bottom to top. When the label and the LED have a similar brightness, the label is drawn black on a bright LED and white on a dark one. With colour channels from 0 to 1, a colour's brightness is `299 R + 587 G + 114 B`; two brightnesses are similar when they differ by less than 350, and an LED is bright above 410.
