@@ -9,6 +9,7 @@
 - `pv-enum-combobox` 1.2.0 and `pv-slider` 1.1.0 take `foregroundColor` and `backgroundColor`; `pv-radio-group` 1.2.0 takes `variant` (`buttons` or `radio`), `items`, `itemsFromPV`, `selectedColor`, `foregroundColor` and `backgroundColor`. The Phoebus and EDM converters already write them and viewers already read them. One conformance case uses them (54 in all).
 - `pv-label` 1.2.0 takes `precisionFromPV`, and its `format` also takes `decimal`, `engineering`, `compact` and `significant`; `pv-text-input` 1.2.0 takes `format`, `precision`, `precisionFromPV`, `showUnits`, `revertOnBlur`, `foregroundColor` and `backgroundColor`; `pv-spinbox` 1.1.0 takes `format`, `increment`, `buttonsOnLeft`, `fontSize`, `foregroundColor` and `backgroundColor`. The README defines the formats. The Phoebus and EDM converters already write them and viewers already read them. One conformance case uses them (55 in all).
 - `pv-meter` 1.1.0 takes `foregroundColor`, `backgroundColor`, `needleColor`, `knobColor`, `fontSize`, `fontWeight` and `fontStyle`. The Phoebus and EDM converters already write them and viewers already read them. One conformance case uses them (56 in all).
+- `embedded-display` 1.2.0 takes `resize`: `crop` (the default), `scroll`, `fit`, `stretch` or `size-to-content`, the modes of a Phoebus embedded display, defined in the README. The Phoebus converter already writes it and viewers already read it. One conformance case uses it (57 in all).
 
 ## 0.3.0
 

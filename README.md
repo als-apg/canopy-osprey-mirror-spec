@@ -96,6 +96,15 @@ A runtime must refuse `execute`, `run_script` and `open_file` unless its deploym
 
 An `embedded-display` with a `group` prop shows one group of the screen it loads. After macro expansion, and after any rule that targets `group`, a viewer looks among the embedded screen's top-level widgets (the root's children) for the first `group` or `group-box` whose `name` prop equals it. It then shows only that group's children, shifted so their bounding box starts at the top-left corner, with the screen sized to that box and drawn on the group's background color. When no top-level group has that name, or `group` is empty, it shows the whole screen. A walk that lists a screen's channels without live data follows the `group` as written, before rules, and lists only that group's channels.
 
+### How an embedded screen fits its box
+
+An `embedded-display`'s `resize` says how the screen it loads fits the box. These are the modes of a Phoebus embedded display:
+- `crop` (the default, and what a viewer uses for a value it doesn't recognize): the screen at its own size, cut at the box.
+- `scroll`: the screen at its own size, with scroll bars when it is larger than the box.
+- `fit`: scaled to fit the box, keeping its aspect.
+- `stretch`: scaled to fill the box, each axis on its own.
+- `size-to-content`: the box takes the size of the screen.
+
 ### Semantic rules
 
 JSON Schema can't express these rules, so they're defined here. An implementation evaluates them only on documents that already pass the schema. Each rule id is part of the spec: implementations report it, and it won't be renamed.
@@ -192,7 +201,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 56/56 | |
+| `tools/check.py` (reference) | Level 2, 57/57 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
