@@ -29,7 +29,8 @@
       },
       "writeOnEnter": {
         "type": "boolean",
-        "default": true
+        "default": true,
+        "description": "true: Enter writes the typed value; leaving the field without Enter writes nothing, and the field shows the channel's value again. false: the entry does not write."
       },
       "placeholder": {
         "type": "string"
@@ -90,11 +91,6 @@
         "type": "boolean",
         "default": false,
         "description": "Shows the channel's units after the value."
-      },
-      "revertOnBlur": {
-        "type": "boolean",
-        "default": false,
-        "description": "true: leaving the field drops an edit that was not sent."
       },
       "foregroundColor": {
         "type": "string",

@@ -55,7 +55,6 @@
             "precision": 2,
             "precisionFromPV": false,
             "showUnits": true,
-            "revertOnBlur": true,
             "foregroundColor": "#000000",
             "backgroundColor": "#ffffff"
           },
