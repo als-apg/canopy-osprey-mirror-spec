@@ -57,7 +57,7 @@ A reader that finds any error serves `canopy-default` alone and reports the erro
 
 ### Props every widget accepts
 
-The schema types fourteen props on every widget.
+The schema types fifteen props on every widget.
 
 Hover label and outline:
 - `hoverLabel`: text shown while the pointer is on the widget. A widget shows it when its actions run on a click (a non-empty `props.actions` list and `actionsOn` `click`), and any widget shows it when `hoverLabelAlways` is set.
@@ -76,6 +76,7 @@ Alarm cue and writes:
 - `confirmText`: the sentence that confirmation shows. It opens no confirmation by itself.
 - `enabled`: `false` disables the widget: it writes nothing, its actions don't run, and it is drawn faded. Default `true`.
 - `writePasswordHash`: a password the viewer asks for before each of the widget's writes and before each of its actions, as `{ "algorithm": "sha-256", "salt": "...", "digest": "..." }`. For `sha-256`, `digest` is the lowercase hex SHA-256 of the UTF-8 bytes of `salt` followed by the password. The password itself never appears in a screen. A viewer hashes what the operator types and compares; a wrong password writes nothing. A right one lets the write go on as any other write goes, through the viewer's confirmation and approval. A viewer that does not know the `algorithm`, or cannot hash, writes nothing from the widget. Like Phoebus's password, it is a speed bump, not access control: anyone who can read the source screen knows the password.
+- `writesBlockedReason`: a sentence saying why the widget can't write. The widget refuses every write with it, on any channel including `loc://`, ahead of any other reason (writes switched off, a password) and before any password prompt. It is drawn inert with the sentence as its hover text, stages nothing, and its write actions are refused with the same sentence. A [`selectsPage`](#pages) still selects its page.
 
 Visibility:
 - `visible`: `false` hides the widget and everything in it: it isn't drawn and takes no input. Default `true`. A string, after macro expansion, is read as Phoebus reads a boolean: `false`, `no` (either case) and `0` hide, after trimming spaces; any other text, the empty one included, shows. A rule targeting `visible` binds it to live data.
@@ -163,13 +164,44 @@ A `group-box` or `group` with a `backgroundColor` fills its box with it. A `grou
 
 An untitled `group-box`, or a `group`, with a `lineColor` draws a frame at the box's edge.
 
+### Pages
+
+A `tabs` node's page can follow a channel, and a writing widget can select it.
+
+`pageChannel` on a `tabs` node is `{ "channel": ..., "trigger": ..., "initialValue": ..., "axis": ... }`, with `channel` (a `pv-channel`) and `trigger` required. The page is the channel's value truncated toward zero. Only a sample that is connected and has a finite numeric value counts: a disconnected sample, or no sample yet, neither selects a page nor updates the trigger state. `initialValue` defaults to 0.
+- `change`: at open, the page of `initialValue` is selected, and `lastInt` is `initialValue` truncated. On each value whose truncation `p` differs from `lastInt`, page `p` is selected (ignored when there is no such page), and `lastInt` becomes `p` whether or not the page exists. Operator tab clicks and `selectsPage` selections never change `lastInt`.
+- `first`: at open, the page of `initialValue` is selected, and never again.
+- `rise` and `fall`: seeded as a caQtDM calc, with a previous value of 0 and `initialValue` applied as the first value. So a `rise` selects page 1 at open when `initialValue` rounds to 1, and a `fall` never selects at open. After that, a `rise` selects page 1 when the rounded previous and new values go from 0 to 1, and a `fall` selects page 0 when they go from 1 to 0. Values are rounded half away from zero.
+
+The selected page and the trigger state belong to the screen instance, not to the drawn container, so they survive the container, or an embedded screen holding it, being unmounted on an inactive page. A value that arrives while an embedded screen holding the container is unmounted is not seen (caQtDM keeps embedded screens alive). The page channel doesn't count toward the container's connection cue.
+
+`pageGrid` (`{ "columns": n }`, n at least 1) makes the pages a dense row-major grid on one merged tab bar, as a caQtDM double-tab container. A selection with `axis` `row` or `column` stores that coordinate and keeps the other, even when no page exists at the result. A page is shown only when (row, column) names one; while it names none, the page shown stays as it was. An operator click on page k of the bar sets (row, column) to (⌊k / columns⌋, k mod columns). `axis` `page`, or no `axis`, selects the page itself.
+
+`selectsPage` on a `pv-radio-group`, `pv-enum-combobox` or `pv-button` is `{ "target": ..., "axis": ..., "offset": ..., "page": ... }`, with `target`, the id of a `tabs` node, required. Every operator activation (a click or a choice, including choosing the current item again) selects a page of `target`, at the act and before any write, confirmation or password step:
+- the page is `page` when it is stated;
+- otherwise, on a `pv-radio-group`, it is the clicked state's index plus `offset` (default 0);
+- on a `pv-enum-combobox`, the chosen position plus `offset`: the number of offered states before the chosen state, counting states with an empty label though the dropdown doesn't show them;
+- a `pv-button` selects its `page` at press, and without `page` selects nothing. A `pv-button` with no channel stated (its `pv` is optional) still selects its `page` at press.
+
+The page is selected whatever the write's outcome, including when writes are off, blocked by `writesBlockedReason`, or refused; the widget stays operable while its write is inert. No page is selected when the widget is disabled (`enabled` false), when its stated channel is disconnected, or, for a `pv-enum-combobox` or `pv-button`, when its channel reports that it is not writable. A `pv-radio-group` ignores write access, as caQtDM's does.
+
+### Offered states and limits
+
+`firstState` and `lastState` (integers) on a `pv-radio-group` offer and write only the channel states from `firstState` to `lastState`. A channel state outside the range selects no item. An absent end leaves that side unbounded.
+
+`offeredStatesChannel` (a `pv-channel`) on a `pv-enum-combobox` offers state i when bit i of that channel's integer value is set. Until the channel has a value, the combobox offers what it offers without it. A current state that is not offered shows blank.
+
+`minValue` and `maxValue` (numbers) on a `pv-text-input` limit what an operator can enter. The pair applies only when both are present. `limitsFromPV: true` uses the channel's display limits instead; absent, it is false (unlike `pv-spinbox`, where it defaults to true). Every numeric channel is checked, integer and floating-point alike: a connected number value with no enum choices. Enum and string channels, and `loc://` and `formula://` channels, are never checked. Equal limits mean no check. An entry out of range is neither staged nor written, and the reason shows beside the field.
+
+`minSource` and `maxSource` (`channel` or `stated`) on a `pv-slider` say where each end of its range comes from. A `channel` end takes the channel's display limit when its lower and upper limits differ, and the stated value otherwise. A `stated` end takes the stated `min` or `max`. If either end is still missing, either source is absent, or the minimum is not below the maximum, the slider finds its range as it does without them.
+
 ### Widget definitions
 
 Each file in `screen-ir/widgets/` defines one IR widget type:
 - **`id`** is the IR `type` value and must equal the filename.
 - **`version`** is a semver string. Bump the major version on an incompatible `propSchema` change and the minor version on a compatible one, such as a new optional prop.
 - **`description`** says what the widget is.
-- **`supportsPv`**, **`supportsRules`** and **`supportsChildren`** say whether the widget binds a PV through a top-level `pv-channel` prop, whether rules can target it, and whether its node can have `children`. `waveform-plot` binds PVs only inside its `curves`, so its `supportsPv` is false.
+- **`supportsPv`**, **`supportsRules`** and **`supportsChildren`** say whether the widget binds a PV through a top-level `pv-channel` prop, whether rules can target it, and whether its node can have `children`. `waveform-plot` binds PVs only inside its `curves`, and `tabs` only inside its `pageChannel`, so their `supportsPv` is false.
 - **`propSchema`** is a JSON Schema (draft-07, `"$schema": "http://json-schema.org/draft-07/schema#"`) describing the node's `props`.
 
 **`format: "pv-channel"`** marks a string prop whose value is a PV address, such as `DEMO:A`, `ca://DEMO:A` or `pva://DEMO:A`, or a `formula://<name>` reference to a screen formula. A rule's `targetProperty` can't name a `pv-channel` prop.
@@ -205,7 +237,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 60/60 | |
+| `tools/check.py` (reference) | Level 2, 68/68 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

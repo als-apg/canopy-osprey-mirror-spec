@@ -161,6 +161,10 @@
             "opacity": {
               "description": "How transparent the widget is drawn, in percent: 0 (the default) is opaque, 100 invisible (an EDM object's invisible). A value outside 0 to 100 is clamped.",
               "type": "number"
+            },
+            "writesBlockedReason": {
+              "description": "The widget refuses every write, on any channel including loc://, with this sentence, ahead of any other reason (writes switched off, a password) and before any password prompt. It is drawn inert with the sentence as its hover text, stages nothing, and its write actions are refused with the same sentence. A selectsPage still selects its page.",
+              "type": "string"
             }
           },
           "additionalProperties": { "$ref": "#/$defs/PropertyValue" }

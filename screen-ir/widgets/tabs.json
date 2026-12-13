@@ -1,6 +1,6 @@
 {
   "id": "tabs",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Multi-page container. Each tab is one named pane; children are assigned to tabs by index.",
   "supportsPv": false,
   "supportsRules": true,
@@ -73,6 +73,57 @@
       "fontSize": {
         "type": "number",
         "title": "Font Size (px)"
+      },
+      "pageChannel": {
+        "type": "object",
+        "description": "A channel the container's page follows: page = the value truncated toward zero, as in a caQtDM calc driving a tab or stack. Only a sample that is connected and has a finite numeric value counts; a disconnected sample, or no sample yet, neither selects a page nor updates the trigger state. trigger change: at open the page of initialValue is selected and lastInt = trunc(initialValue); then each value whose truncation p differs from lastInt selects page p (ignored when there is no such page), and lastInt = p always. Operator tab clicks and selectsPage selections never change lastInt. trigger first: at open the page of initialValue is selected, and never again. trigger rise / fall: seeded as caQtDM's calc, with previous value 0 and initialValue applied as the first value, so a rise selects page 1 at open when round(initialValue) = 1 and a fall never selects at open; after that, rise selects page 1 when the rounded previous value and rounded new value go 0 to 1, and fall selects page 0 when they go 1 to 0. Rounding is half away from zero. The selected page and trigger state belong to the screen instance and survive the container being unmounted on an inactive page; a value that arrives while an embedded screen holding it is unmounted is not seen. The channel does not count toward the container's connection cue.",
+        "required": [
+          "channel",
+          "trigger"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "format": "pv-channel"
+          },
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "change",
+              "first",
+              "rise",
+              "fall"
+            ]
+          },
+          "initialValue": {
+            "type": "number",
+            "description": "The value applied at open, before any sample. Default 0."
+          },
+          "axis": {
+            "type": "string",
+            "enum": [
+              "page",
+              "row",
+              "column"
+            ],
+            "description": "What the page number selects: the page itself (absent or page), or, with pageGrid, the grid row or column."
+          }
+        }
+      },
+      "pageGrid": {
+        "type": "object",
+        "description": "The pages are a dense row-major grid with this many columns, shown on one merged tab bar (a caQtDM double-tab container). A row or column selection stores that coordinate and keeps the other, even when no page exists at the result, and a page is shown only when (row, column) names one; while it names none, the page shown stays as it was. An operator click on page k of the bar sets (row, column) = (floor(k / columns), k mod columns).",
+        "required": [
+          "columns"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
       }
     }
   }

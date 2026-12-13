@@ -1,6 +1,6 @@
 {
   "id": "pv-slider",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Slider control bound to a PV setpoint.",
   "supportsPv": true,
   "supportsRules": true,
@@ -41,6 +41,22 @@
       "backgroundColor": {
         "type": "string",
         "description": "Fills the box."
+      },
+      "minSource": {
+        "type": "string",
+        "enum": [
+          "channel",
+          "stated"
+        ],
+        "description": "Where the lower end of the range comes from. channel takes the channel's display limit when lowerLimit and upperLimit differ, else the stated min; stated takes the stated min. If either end is still missing, minSource or maxSource is absent, or min is not below max, the range is found as without them."
+      },
+      "maxSource": {
+        "type": "string",
+        "enum": [
+          "channel",
+          "stated"
+        ],
+        "description": "Where the upper end of the range comes from. channel takes the channel's display limit when lowerLimit and upperLimit differ, else the stated max; stated takes the stated max. If either end is still missing, minSource or maxSource is absent, or min is not below max, the range is found as without them."
       }
     }
   }

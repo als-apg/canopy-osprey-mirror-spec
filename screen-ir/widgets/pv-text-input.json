@@ -1,6 +1,6 @@
 {
   "id": "pv-text-input",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Editable text field bound to a PV. Writes on Enter.",
   "supportsPv": true,
   "supportsRules": true,
@@ -99,6 +99,18 @@
       "backgroundColor": {
         "type": "string",
         "description": "The field's colour."
+      },
+      "minValue": {
+        "type": "number",
+        "description": "The lowest value an entry may have. It applies only when maxValue is also present; equal limits mean no check."
+      },
+      "maxValue": {
+        "type": "number",
+        "description": "The highest value an entry may have. It applies only when minValue is also present; equal limits mean no check."
+      },
+      "limitsFromPV": {
+        "type": "boolean",
+        "description": "true checks entries against the channel's display limits in place of minValue and maxValue. Absent means false. Every numeric channel is checked, integer and floating-point alike: a connected number value with no enum choices. Enum and string channels, and loc:// and formula:// channels, are never checked. An out-of-range entry is neither staged nor written, and the reason shows beside the field."
       }
     }
   }
