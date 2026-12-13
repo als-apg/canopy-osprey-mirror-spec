@@ -111,7 +111,7 @@ A rule's `formula` may be written with or without the `formula://` prefix; eithe
 
 ### Text
 
-The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button` and `pv-byte-led`) take, beside `fontSize`:
+The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button`, `pv-byte-led` and `pv-checkbox`) take, beside `fontSize`:
 - `fontWeight`: `normal` (the default) or `bold`.
 - `fontStyle`: `normal` (the default) or `italic`.
 
@@ -181,7 +181,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 52/52 | |
+| `tools/check.py` (reference) | Level 2, 53/53 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
