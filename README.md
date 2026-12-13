@@ -123,6 +123,17 @@ A screen doesn't name a font family. The viewer picks the face.
 
 Text that doesn't fit the box is cut at the box.
 
+### Number formats
+
+`pv-label`, `pv-text-input` and `pv-spinbox` write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
+- `decimal`: fixed decimals.
+- `exponential`: one integer digit, the decimals, `E` and the exponent (`1.23E3`, `4.5E-7`).
+- `engineering`: the same with an exponent that is a multiple of 3 (`12.3E3`). Zero is written as `exponential`.
+- `compact`: `decimal` when the magnitude is above 0.0001 and below 10000, else `exponential`.
+- `significant`: that many significant digits, as Java's `%g`.
+- `hex`, `binary`: `0x` or `0b` and the integer part, padded with zeros to the digits; a negative value as its 64-bit two's complement.
+- `default` (or none) and `string` leave the text to the channel.
+
 ### Bit labels
 
 A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation` is `vertical`. Each LED has an equal cell: the widget's width divided by `numBits` in a row, its height in a column. The LED of the bit at `shift` comes first (left or top); with `bigEndian` the highest bit comes first. A `square` LED fills its cell. A round LED is a circle at the cell's top-left corner whose diameter is the cell's width in a row and its height in a column, but never more than the cell's other side.
@@ -181,7 +192,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 54/54 | |
+| `tools/check.py` (reference) | Level 2, 55/55 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

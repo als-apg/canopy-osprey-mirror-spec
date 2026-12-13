@@ -7,6 +7,7 @@
 - `pv-button` 1.3.0 takes `bit` (the bit of the value it shows and writes, -1 for the whole value), `onImage`, `offImage` and `transparent`; `regular-button` 1.2.0 takes `transparent`, `foregroundColor` and `backgroundColor`. The Phoebus and EDM converters already write them and viewers already read them. One conformance case uses them (52 in all).
 - `pv-led` 1.1.0 and `pv-checkbox` 1.1.0 take `bit`, as `pv-button`; `pv-checkbox` also takes `foregroundColor`, `fontSize`, `fontWeight` and `fontStyle` for its label. The Phoebus converter already writes them and viewers already read them. One conformance case uses them (53 in all).
 - `pv-enum-combobox` 1.2.0 and `pv-slider` 1.1.0 take `foregroundColor` and `backgroundColor`; `pv-radio-group` 1.2.0 takes `variant` (`buttons` or `radio`), `items`, `itemsFromPV`, `selectedColor`, `foregroundColor` and `backgroundColor`. The Phoebus and EDM converters already write them and viewers already read them. One conformance case uses them (54 in all).
+- `pv-label` 1.2.0 takes `precisionFromPV`, and its `format` also takes `decimal`, `engineering`, `compact` and `significant`; `pv-text-input` 1.2.0 takes `format`, `precision`, `precisionFromPV`, `showUnits`, `revertOnBlur`, `foregroundColor` and `backgroundColor`; `pv-spinbox` 1.1.0 takes `format`, `increment`, `buttonsOnLeft`, `fontSize`, `foregroundColor` and `backgroundColor`. The README defines the formats. The Phoebus and EDM converters already write them and viewers already read them. One conformance case uses them (55 in all).
 
 ## 0.3.0
 
