@@ -57,7 +57,7 @@ A reader that finds any error serves `canopy-default` alone and reports the erro
 
 ### Props every widget accepts
 
-The schema types twelve props on every widget.
+The schema types fourteen props on every widget.
 
 Hover label and outline:
 - `hoverLabel`: text shown while the pointer is on the widget. A widget shows it when its actions run on a click (a non-empty `props.actions` list and `actionsOn` `click`), and any widget shows it when `hoverLabelAlways` is set.
@@ -76,6 +76,10 @@ Alarm cue and writes:
 - `confirmText`: the sentence that confirmation shows. It opens no confirmation by itself.
 - `enabled`: `false` disables the widget: it writes nothing, its actions don't run, and it is drawn faded. Default `true`.
 - `writePasswordHash`: a password the viewer asks for before each of the widget's writes and before each of its actions, as `{ "algorithm": "sha-256", "salt": "...", "digest": "..." }`. For `sha-256`, `digest` is the lowercase hex SHA-256 of the UTF-8 bytes of `salt` followed by the password. The password itself never appears in a screen. A viewer hashes what the operator types and compares; a wrong password writes nothing. A right one lets the write go on as any other write goes, through the viewer's confirmation and approval. A viewer that does not know the `algorithm`, or cannot hash, writes nothing from the widget. Like Phoebus's password, it is a speed bump, not access control: anyone who can read the source screen knows the password.
+
+Visibility:
+- `visible`: `false` hides the widget and everything in it: it isn't drawn and takes no input. Default `true`. A string, after macro expansion, is read as Phoebus reads a boolean: `false`, `no` (either case) and `0` hide, after trimming spaces; any other text, the empty one included, shows. A rule targeting `visible` binds it to live data.
+- `opacity`: how transparent the widget is drawn, in percent: `0` (the default) is opaque, `100` invisible, as an EDM object marked invisible. A viewer clamps a value outside 0 to 100.
 
 `hoverLabelPlacement`, `outlineWidth`, `confirmWrites` and `enabled` also accept a macro string, one that contains `$(` or `${`, such as `"$(W)"`. A viewer expands it before using the value.
 
@@ -96,6 +100,15 @@ A runtime must refuse `execute`, `run_script` and `open_file` unless its deploym
 
 An `embedded-display` with a `group` prop shows one group of the screen it loads. After macro expansion, and after any rule that targets `group`, a viewer looks among the embedded screen's top-level widgets (the root's children) for the first `group` or `group-box` whose `name` prop equals it. It then shows only that group's children, shifted so their bounding box starts at the top-left corner, with the screen sized to that box and drawn on the group's background color. When no top-level group has that name, or `group` is empty, it shows the whole screen. A walk that lists a screen's channels without live data follows the `group` as written, before rules, and lists only that group's channels.
 
+### How an embedded screen fits its box
+
+An `embedded-display`'s `resize` says how the screen it loads fits the box. These are the modes of a Phoebus embedded display:
+- `crop` (the default, and what a viewer uses for a value it doesn't recognize): the screen at its own size, cut at the box.
+- `scroll`: the screen at its own size, with scroll bars when it is larger than the box.
+- `fit`: scaled to fit the box, keeping its aspect.
+- `stretch`: scaled to fill the box, each axis on its own.
+- `size-to-content`: the box takes the size of the screen.
+
 ### Semantic rules
 
 JSON Schema can't express these rules, so they're defined here. An implementation evaluates them only on documents that already pass the schema. Each rule id is part of the spec: implementations report it, and it won't be renamed.
@@ -111,7 +124,7 @@ A rule's `formula` may be written with or without the `formula://` prefix; eithe
 
 ### Text
 
-The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button` and `pv-byte-led`) take, beside `fontSize`:
+The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button`, `pv-byte-led`, `pv-checkbox` and `pv-meter`) take, beside `fontSize`:
 - `fontWeight`: `normal` (the default) or `bold`.
 - `fontStyle`: `normal` (the default) or `italic`.
 
@@ -123,6 +136,17 @@ A screen doesn't name a font family. The viewer picks the face.
 
 Text that doesn't fit the box is cut at the box.
 
+### Number formats
+
+`pv-label`, `pv-text-input` and `pv-spinbox` write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
+- `decimal`: fixed decimals.
+- `exponential`: one integer digit, the decimals, `E` and the exponent (`1.23E3`, `4.5E-7`).
+- `engineering`: the same with an exponent that is a multiple of 3 (`12.3E3`). Zero is written as `exponential`.
+- `compact`: `decimal` when the magnitude is above 0.0001 and below 10000, else `exponential`.
+- `significant`: that many significant digits, as Java's `%g`.
+- `hex`, `binary`: `0x` or `0b` and the integer part, padded with zeros to the digits; a negative value as its 64-bit two's complement.
+- `default` (or none) and `string` leave the text to the channel.
+
 ### Bit labels
 
 A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation` is `vertical`. Each LED has an equal cell: the widget's width divided by `numBits` in a row, its height in a column. The LED of the bit at `shift` comes first (left or top); with `bigEndian` the highest bit comes first. A `square` LED fills its cell. A round LED is a circle at the cell's top-left corner whose diameter is the cell's width in a row and its height in a column, but never more than the cell's other side.
@@ -130,6 +154,14 @@ A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation`
 `labels[k]` names the bit at `shift + k`. A label is drawn in `foregroundColor` and the widget's font, on one line, and text that doesn't fit is cut:
 - On a square LED, the label is centred over the LED. In a row it reads bottom to top. When the label and the LED have a similar brightness, the label is drawn black on a bright LED and white on a dark one. With colour channels from 0 to 1, a colour's brightness is `299 R + 587 G + 114 B`; two brightnesses are similar when they differ by less than 350, and an LED is bright above 410.
 - Beside a round LED, the label sits 4 px from the circle. In a column it is to the right of the circle, centred on it vertically. In a row it is below the circle and reads bottom to top, its end next to the circle.
+
+### Group frames
+
+A `group-box` or `group` with a `backgroundColor` fills its box with it. A `group-box`'s title is drawn in its `foregroundColor` and font, and its frame in `lineColor`, or in `foregroundColor` when there is no `lineColor`:
+- `titleStyle` `frame` (the default): the frame runs half the title's height inside the box, and the title sits on its top line, starting one title height from the left.
+- `titleStyle` `bar`: the frame is at the box's edge, and the title is drawn in a bar across its top, filled with `lineColor`.
+
+An untitled `group-box`, or a `group`, with a `lineColor` draws a frame at the box's edge.
 
 ### Widget definitions
 
@@ -173,7 +205,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 50/50 | |
+| `tools/check.py` (reference) | Level 2, 60/60 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
