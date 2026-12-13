@@ -131,6 +131,14 @@ A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation`
 - On a square LED, the label is centred over the LED. In a row it reads bottom to top. When the label and the LED have a similar brightness, the label is drawn black on a bright LED and white on a dark one. With colour channels from 0 to 1, a colour's brightness is `299 R + 587 G + 114 B`; two brightnesses are similar when they differ by less than 350, and an LED is bright above 410.
 - Beside a round LED, the label sits 4 px from the circle. In a column it is to the right of the circle, centred on it vertically. In a row it is below the circle and reads bottom to top, its end next to the circle.
 
+### Group frames
+
+A `group-box` or `group` with a `backgroundColor` fills its box with it. A `group-box`'s title is drawn in its `foregroundColor` and font, and its frame in `lineColor`, or in `foregroundColor` when there is no `lineColor`:
+- `titleStyle` `frame` (the default): the frame runs half the title's height inside the box, and the title sits on its top line, starting one title height from the left.
+- `titleStyle` `bar`: the frame is at the box's edge, and the title is drawn in a bar across its top, filled with `lineColor`.
+
+An untitled `group-box`, or a `group`, with a `lineColor` draws a frame at the box's edge.
+
 ### Widget definitions
 
 Each file in `screen-ir/widgets/` defines one IR widget type:
@@ -173,7 +181,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 50/50 | |
+| `tools/check.py` (reference) | Level 2, 51/51 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

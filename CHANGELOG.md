@@ -3,6 +3,7 @@
 ## 0.4.0
 
 - `pv-byte-led` 1.1.0 takes `labels`, one per bit from the bit at `shift`; `square`; `bigEndian`, already read by viewers, to draw the highest bit first; and `foregroundColor`, `fontSize`, `fontWeight` and `fontStyle` for the labels. The README defines where a label sits on a square or round LED, in a row or a column. One conformance case uses them (50 in all).
+- `group-box` 1.2.0 takes `foregroundColor` (the title, and the frame without a `lineColor`), `lineColor`, `backgroundColor`, `fontSize`, `fontWeight`, `fontStyle` and `titleStyle` (`frame`, the default, or `bar`); `group` 1.2.0 takes `lineColor` (a frame at its edge) and `backgroundColor`. The Phoebus converter already writes them and viewers already read them. The README says where a group's title and frame go. One conformance case uses them (51 in all).
 
 ## 0.3.0
 
