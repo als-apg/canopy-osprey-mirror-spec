@@ -11,6 +11,7 @@
 - `pv-meter` 1.1.0 takes `foregroundColor`, `backgroundColor`, `needleColor`, `knobColor`, `fontSize`, `fontWeight` and `fontStyle`. The Phoebus and EDM converters already write them and viewers already read them. One conformance case uses them (56 in all).
 - `embedded-display` 1.2.0 takes `resize`: `crop` (the default), `scroll`, `fit`, `stretch` or `size-to-content`, the modes of a Phoebus embedded display, defined in the README. The Phoebus converter already writes it and viewers already read it. One conformance case uses it (57 in all).
 - `tabs` 1.1.0 takes `tabDirection`, `tabHeight`, `tabWidth`, `tabSpacing`, `selectedColor`, `deselectedColor`, `backgroundColor` and `fontSize` for its headers and page area. The Phoebus converter already writes them and viewers already read them. One conformance case uses them (58 in all).
+- `visible` (a boolean, or a string read as Phoebus reads a boolean: `false`, `no` and `0` hide; default true) and `opacity` (transparency in percent, 0 to 100, default 0) are typed on every widget. Converters already write them (`visible` the Phoebus converter, `opacity` the EDM converter for an invisible object) and viewers already read them. Two conformance cases cover them (60 in all).
 
 ## 0.3.0
 
