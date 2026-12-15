@@ -1,6 +1,6 @@
 {
   "id": "text-label",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Static text label with no PV binding.",
   "supportsPv": false,
   "supportsRules": true,
@@ -43,6 +43,16 @@
         ],
         "default": "middle",
         "description": "Where the text block sits in the label's box."
+      },
+      "textDirection": {
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "up",
+          "down"
+        ],
+        "default": "horizontal",
+        "description": "Which way the text reads: horizontal, up (bottom to top) or down (top to bottom). The text turns inside the box, and align runs along the text."
       },
       "wordWrap": {
         "type": "boolean",

@@ -1,6 +1,6 @@
 {
   "id": "pv-text-input",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Editable text field bound to a PV. Writes on Enter.",
   "supportsPv": true,
   "supportsRules": true,
@@ -60,6 +60,15 @@
         ],
         "default": "normal",
         "title": "Font Style"
+      },
+      "fontFace": {
+        "type": "string",
+        "enum": [
+          "proportional",
+          "fixed-width"
+        ],
+        "default": "proportional",
+        "description": "The kind of face the viewer picks: proportional or fixed-width. A screen names no font family; see the README."
       },
       "format": {
         "type": "string",

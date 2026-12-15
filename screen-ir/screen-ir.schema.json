@@ -126,6 +126,10 @@
               "description": "Width of the resting outline in authored px (default 2; 0 draws none), or a macro string that expands to one.",
               "anyOf": [{ "type": "number", "minimum": 0 }, { "$ref": "#/$defs/MacroString" }]
             },
+            "outlineStyle": {
+              "description": "How the resting outline is drawn. solid (the default): in one colour. outset: the top and left edges in the outline colour darkened and the bottom and right edges lightened, so the box looks raised. A colour that can't be resolved draws solid.",
+              "enum": ["solid", "outset"]
+            },
             "actionsOn": {
               "description": "Where the widget offers its props.actions list. click (the default): a click runs the list. menu: each action is a row at the top of the widget's right-click menu, and a click runs nothing.",
               "enum": ["click", "menu"]

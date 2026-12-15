@@ -1,6 +1,6 @@
 {
   "id": "pv-meter",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Analog meter indicator for a numeric PV between configured limits.",
   "supportsPv": true,
   "supportsRules": true,
@@ -40,7 +40,7 @@
       },
       "backgroundColor": {
         "type": "string",
-        "description": "Fills the box."
+        "description": "Fills the box, the surround around the dial."
       },
       "needleColor": {
         "type": "string",
@@ -71,6 +71,128 @@
         ],
         "default": "normal",
         "title": "Font Style"
+      },
+      "sweepAngle": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 360,
+        "default": 180,
+        "description": "Degrees of the dial's arc, centred on the top."
+      },
+      "scaleVisible": {
+        "type": "boolean",
+        "description": "true draws ticks with numeric labels in foregroundColor; false draws no ticks or labels. Absent: unlabelled ticks, as before."
+      },
+      "faceColor": {
+        "type": "string",
+        "description": "The dial face."
+      },
+      "valueColor": {
+        "type": "string",
+        "description": "The value and label text. Absent: foregroundColor."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "default",
+          "decimal",
+          "exponential",
+          "engineering",
+          "compact",
+          "significant",
+          "hex",
+          "binary",
+          "string"
+        ],
+        "default": "default",
+        "description": "How the value text is written, as on pv-label; see the README."
+      },
+      "precision": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "enum": [
+              "fromPV"
+            ]
+          }
+        ],
+        "default": "fromPV"
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "false: the widget's own precision wins over the channel's."
+      },
+      "formatTemplate": {
+        "type": "string",
+        "description": "A C-style template with exactly one conversion for the value text; overrides format and precision. See the README."
+      },
+      "exponentForm": {
+        "type": "string",
+        "enum": [
+          "short",
+          "printf"
+        ],
+        "description": "short prints 1.23E3; printf prints 1.23e+03 as C printf and caQtDM do. See the README."
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false,
+        "description": "The face takes the channel's alarm severity colour, and white while disconnected; the surround is that colour darkened 150%."
+      },
+      "zones": {
+        "type": "string",
+        "enum": [
+          "none",
+          "bands",
+          "blend",
+          "value"
+        ],
+        "default": "none",
+        "description": "How the alarm and warning zones colour the scale; see the README."
+      },
+      "zoneLimitsFrom": {
+        "type": "string",
+        "enum": [
+          "channel",
+          "stated",
+          "none"
+        ],
+        "description": "Where the zone limits come from: the channel's alarm limits, zoneLimits, or none (the whole range is normal)."
+      },
+      "zoneLimits": {
+        "type": "object",
+        "properties": {
+          "lowAlarm": {
+            "type": "number"
+          },
+          "lowWarning": {
+            "type": "number"
+          },
+          "highWarning": {
+            "type": "number"
+          },
+          "highAlarm": {
+            "type": "number"
+          }
+        },
+        "description": "The stated zone limits, used with zoneLimitsFrom stated."
+      },
+      "normalZoneColor": {
+        "type": "string",
+        "description": "The normal zone. Absent: the viewer's alarm palette."
+      },
+      "warningZoneColor": {
+        "type": "string",
+        "description": "The warning zones. Absent: the viewer's alarm palette."
+      },
+      "alarmZoneColor": {
+        "type": "string",
+        "description": "The alarm zones. Absent: the viewer's alarm palette."
       }
     }
   }

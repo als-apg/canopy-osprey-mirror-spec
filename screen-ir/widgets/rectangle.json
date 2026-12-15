@@ -1,6 +1,6 @@
 {
   "id": "rectangle",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Static rectangle outline with optional fill.",
   "supportsPv": false,
   "supportsRules": true,
@@ -45,6 +45,13 @@
         "maximum": 100,
         "default": 0,
         "description": "Transparency percent; 100 = fully transparent (carries EDM's 'invisible' flag)."
+      },
+      "contentRotation": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 360,
+        "default": 0,
+        "description": "Degrees clockwise. The outline turns inside the unchanged box, scaled down to fit it and centred in it. See the README."
       }
     }
   }

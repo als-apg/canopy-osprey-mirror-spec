@@ -57,7 +57,7 @@ A reader that finds any error serves `canopy-default` alone and reports the erro
 
 ### Props every widget accepts
 
-The schema types fifteen props on every widget.
+The schema types sixteen props on every widget.
 
 Hover label and outline:
 - `hoverLabel`: text shown while the pointer is on the widget. A widget shows it when its actions run on a click (a non-empty `props.actions` list and `actionsOn` `click`), and any widget shows it when `hoverLabelAlways` is set.
@@ -65,6 +65,7 @@ Hover label and outline:
 - `hoverLabelAlways`: `true` shows the `hoverLabel` on hover even in a viewer whose hover labels are switched off, for a label that is the only place its text or value appears. Default `false`.
 - `outlineColor`: a CSS color or a ColorRole, for a resting outline drawn just inside the widget's box.
 - `outlineWidth`: the outline's width in authored px, at least 0 (default 2).
+- `outlineStyle`: `solid` (the default) draws the outline in one colour. `outset` draws it as caQtDM's caLineEdit frame: the top and left edges in the outline colour darkened (200%), the bottom and right edges lightened (150%), so the box looks raised. A ColorRole is resolved to its colour first; a colour that can't be resolved is drawn `solid`.
 
 Actions (see the list below):
 - `actionsOn`: where the widget offers its actions. `click` (the default) runs them on a click. `menu` offers each action as a row at the top of the widget's right-click menu, above the viewer's own rows for the widget, and a click runs nothing. A row runs its one action exactly as a click would run it, under the same deployment gate and write confirmation. A container's menu rows are offered over its own area; a child's menu answers over the child.
@@ -76,7 +77,7 @@ Alarm cue and writes:
 - `confirmText`: the sentence that confirmation shows. It opens no confirmation by itself.
 - `enabled`: `false` disables the widget: it writes nothing, its actions don't run, and it is drawn faded. Default `true`.
 - `writePasswordHash`: a password the viewer asks for before each of the widget's writes and before each of its actions, as `{ "algorithm": "sha-256", "salt": "...", "digest": "..." }`. For `sha-256`, `digest` is the lowercase hex SHA-256 of the UTF-8 bytes of `salt` followed by the password. The password itself never appears in a screen. A viewer hashes what the operator types and compares; a wrong password writes nothing. A right one lets the write go on as any other write goes, through the viewer's confirmation and approval. A viewer that does not know the `algorithm`, or cannot hash, writes nothing from the widget. Like Phoebus's password, it is a speed bump, not access control: anyone who can read the source screen knows the password.
-- `writesBlockedReason`: a sentence saying why the widget can't write. The widget refuses every write with it, on any channel including `loc://`, ahead of any other reason (writes switched off, a password) and before any password prompt. It is drawn inert with the sentence as its hover text, stages nothing, and its write actions are refused with the same sentence. A [`selectsPage`](#pages) still selects its page.
+- `writesBlockedReason`: a sentence saying why the widget can't write. The widget refuses every write with it, on any channel including `loc://`, ahead of any other reason (writes switched off, a password) and before any password prompt. It is drawn inert with the sentence as its hover text, stages nothing, and its write actions are refused with the same sentence. A [`selectsPage`](#pages) still selects its page. An empty sentence, or one of only spaces, blocks nothing: the widget writes as if the prop were absent.
 
 Visibility:
 - `visible`: `false` hides the widget and everything in it: it isn't drawn and takes no input. Default `true`. A string, after macro expansion, is read as Phoebus reads a boolean: `false`, `no` (either case) and `0` hide, after trimming spaces; any other text, the empty one included, shows. A rule targeting `visible` binds it to live data.
@@ -125,21 +126,27 @@ A rule's `formula` may be written with or without the `formula://` prefix; eithe
 
 ### Text
 
-The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button`, `pv-byte-led`, `pv-checkbox` and `pv-meter`) take, beside `fontSize`:
+The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button`, `pv-byte-led`, `pv-checkbox`, `pv-meter` and `pv-tank`) take, beside `fontSize`:
 - `fontWeight`: `normal` (the default) or `bold`.
 - `fontStyle`: `normal` (the default) or `italic`.
 
 A screen doesn't name a font family. The viewer picks the face.
 
+`pv-label` and `pv-text-input` take `fontFace`, which names the kind of face, not a family: `proportional` (the default) or `fixed-width`. The viewer picks a fixed-width face for `fixed-width`, so digits line up from one value to the next.
+
 `text-label` also takes:
 - `verticalAlign`: where the text block sits in the box: `top`, `middle` (the default) or `bottom`.
 - `wordWrap`: `true` breaks lines at spaces to fit the box's width. Default `false`: lines break only where the text has a line break.
+
+`pv-label` takes `verticalAlign` with the same values; absent, the text sits where the viewer places it.
+
+`text-label` and `pv-label` take `textDirection`: `horizontal` (the default), `up` (the text reads bottom to top) or `down` (top to bottom). The text is turned inside the box, and `align` runs along the text.
 
 Text that doesn't fit the box is cut at the box.
 
 ### Number formats
 
-`pv-label`, `pv-text-input` and `pv-spinbox` write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
+`pv-label`, `pv-text-input`, `pv-spinbox`, `pv-meter` (its value text) and `pv-tank` (its scale labels) write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
 - `decimal`: fixed decimals.
 - `exponential`: one integer digit, the decimals, `E` and the exponent (`1.23E3`, `4.5E-7`).
 - `engineering`: the same with an exponent that is a multiple of 3 (`12.3E3`). Zero is written as `exponential`.
@@ -147,6 +154,14 @@ Text that doesn't fit the box is cut at the box.
 - `significant`: that many significant digits, as Java's `%g`.
 - `hex`, `binary`: `0x` or `0b` and the integer part, padded with zeros to the digits; a negative value as its 64-bit two's complement.
 - `default` (or none) and `string` leave the text to the channel.
+
+`pv-label`, `pv-meter` and `pv-tank` also take `formatTemplate`, a C-style template. When it is present it overrides `format` and `precision`. It holds exactly one conversion, `%[-+ 0#]*[0-9]*(\.[0-9]+)?(hh|h|l|ll)?[diuoxXeEfgG]` (flags, a width, a precision, a length, and the conversion), and `%%` for a literal percent. The text around the conversion is printed as written, so for 255 `"%.1f mA"` writes `255.0 mA` and `"0x%04x"` writes `0x00ff`. An integer conversion (`d`, `i`, `u`, `o`, `x`, `X`) prints the value truncated toward zero; on an enum channel the value is the state index. A template that doesn't parse, with no conversion, two, or an unknown one, is ignored, and the widget writes as if it were absent.
+
+They also take `exponentForm`, the form of an exponent:
+- `short` writes today's `1.23E3`: an upper-case `E` and the exponent's digits, with a sign only when it is negative. A viewer treats any value other than `printf` as `short`.
+- `printf` writes as C's `printf` and caQtDM do: a lower-case `e`, a sign and at least two digits (`1.23e+03`). Under it `engineering` follows caQtDM's engineering form, and `compact` writes zero as a `decimal`.
+
+No `format` value changes meaning: a screen without `formatTemplate` and `exponentForm` writes its numbers as before.
 
 ### Bit labels
 
@@ -164,6 +179,15 @@ A `group-box` or `group` with a `backgroundColor` fills its box with it. A `grou
 
 An untitled `group-box`, or a `group`, with a `lineColor` draws a frame at the box's edge.
 
+### Frames
+
+A `frame` draws its `shape` with its `shadow` (`plain`, the default, `raised` or `sunken`):
+- `box`, `panel` (the default), `styled-panel` and `win-panel` frame the box. They are Qt's frame shapes, as caQtDM's caFrame draws them: a `win-panel` is a raised or sunken panel two lines wide, as on Windows, and a `styled-panel` is a panel drawn in the viewer's own style.
+- `horizontal-line` and `vertical-line` draw one line across the middle of the box.
+- `no-frame` draws nothing.
+
+`lineWidth` (default 1) and `midLineWidth` (default 0) are in authored px. `midLineWidth` is a third line between the light and dark lines of a raised or sunken `box` or line. `lineColor` is the edge colour: a `plain` shadow draws in it, and the shades of a raised or sunken one derive from it as caQtDM's caFrame palette does: the light shade is the colour lightened 150%, the dark one darkened 200%, and the mid line uses the viewer's mid shade. Without `lineColor`, the viewer draws its own bevels. `backgroundColor` fills the whole box, line frames included, as on a `group`.
+
 ### Pages
 
 A `tabs` node's page can follow a channel, and a writing widget can select it.
@@ -175,7 +199,7 @@ A `tabs` node's page can follow a channel, and a writing widget can select it.
 
 The selected page and the trigger state belong to the screen instance, not to the drawn container, so they survive the container, or an embedded screen holding it, being unmounted on an inactive page. A value that arrives while an embedded screen holding the container is unmounted is not seen (caQtDM keeps embedded screens alive). The page channel doesn't count toward the container's connection cue.
 
-`pageGrid` (`{ "columns": n }`, n at least 1) makes the pages a dense row-major grid on one merged tab bar, as a caQtDM double-tab container. A selection with `axis` `row` or `column` stores that coordinate and keeps the other, even when no page exists at the result. A page is shown only when (row, column) names one; while it names none, the page shown stays as it was. An operator click on page k of the bar sets (row, column) to (⌊k / columns⌋, k mod columns). `axis` `page`, or no `axis`, selects the page itself.
+`pageGrid` (`{ "columns": n }`, n at least 1) makes the pages a dense row-major grid on one merged tab bar, as a caQtDM double-tab container. A selection with `axis` `row` or `column` stores that coordinate and keeps the other, even when no page exists at the result. A page is shown only when (row, column) names one; while it names none, the page shown stays as it was. An operator click on page k of the bar sets (row, column) to (⌊k / columns⌋, k mod columns). `axis` `page`, or no `axis`, selects the page itself. On a `tabs` node without `pageGrid`, a selection with `axis` `row` or `column`, from `selectsPage` or `pageChannel`, is ignored: it selects no page and stores nothing.
 
 `selectsPage` on a `pv-radio-group`, `pv-enum-combobox` or `pv-button` is `{ "target": ..., "axis": ..., "offset": ..., "page": ... }`, with `target`, the id of a `tabs` node, required. Every operator activation (a click or a choice, including choosing the current item again) selects a page of `target`, at the act and before any write, confirmation or password step:
 - the page is `page` when it is stated;
@@ -195,13 +219,94 @@ The page is selected whatever the write's outcome, including when writes are off
 
 `minSource` and `maxSource` (`channel` or `stated`) on a `pv-slider` say where each end of its range comes from. A `channel` end takes the channel's display limit when its lower and upper limits differ, and the stated value otherwise. A `stated` end takes the stated `min` or `max`. If either end is still missing, either source is absent, or the minimum is not below the maximum, the slider finds its range as it does without them.
 
+### Tanks
+
+A `pv-tank` is a bar that fills with its channel's value. Its range is the channel's display limits when `limitsFromPV` is true (the default) and the channel's lower limit is below its upper limit, else `minValue` to `maxValue` (default 0 to 100).
+
+The bar fills from the bottom (`orientation` `vertical`, the default) or from the left (`horizontal`). `fillReversed` (default false) fills from the top or from the right instead, so `orientation` and `fillReversed` give the four directions. `fillMode` says what part of the bar is filled, in `fillColor`, with the rest in `emptyColor`:
+- `minimum` (the default): from the start of the range to the value.
+- `zero`: from 0 to the value.
+- `reference`: the same, from `reference` (a number) instead of 0.
+- `center`: from the middle of the range to the value.
+- `whole`: the whole bar, in its zone colours (see [Alarm zones](#alarm-zones)), with the value shown by a marker.
+- `marker`: only a narrow band at the value.
+
+`alarmSensitive` (default false) fills with the channel's alarm severity colour (normal, minor, major or invalid) in place of `fillColor`, and white while the channel is disconnected.
+
+`scaleVisible` (default true) draws a scale beside the bar, and `oppositeScaleVisible` (default false) another on the opposite side, in `foregroundColor` and the widget's font; `logScale` makes the scale and the fill logarithmic. The scale labels are written with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)), or with `formatTemplate` and `exponentForm`, which override them. `backgroundColor` fills the box.
+
+### Alarm zones
+
+`zones` on a `pv-tank` colours its bar by alarm zone, and on a `pv-meter` its scale. From the low end, the five zones are alarm, warning, normal, warning and alarm:
+- `none` (the default): no zone colours.
+- `bands`: the bar or scale is drawn as the five zones, each in its colour.
+- `blend`: the same colours as a gradient, with stops at the range ends and at the midpoint of each pair of neighbouring zone limits.
+- `value`: the whole fill in the colour of the zone the value is in.
+
+The zones are drawn in `normalZoneColor`, `warningZoneColor` and `alarmZoneColor`, or in the viewer's alarm palette where a colour is absent.
+
+`zoneLimitsFrom` says where the four zone limits come from:
+- `channel`: the channel's alarm limits. The alarm pair (low alarm, high alarm) bounds the alarm zones, and the warning pair the warning zones.
+- `stated`: `zoneLimits`, `{ "lowAlarm": ..., "lowWarning": ..., "highWarning": ..., "highAlarm": ... }`.
+- `none`: the whole range is normal.
+
+A pair whose low limit equals its high limit collapses both of its zones to the range ends; EPICS reports 0 and 0 for limits that are not set. After that, a missing or non-finite single limit collapses its zone to its end of the range.
+
+### Meters
+
+A `pv-meter` is a dial whose needle points at its channel's value between `min` and `max`. Its arc spans `sweepAngle` degrees (1 to 360, default 180), centred on the top.
+
+`scaleVisible` has no default. Absent, the dial has unlabelled ticks, as before; `true` draws ticks with numeric labels in `foregroundColor`; `false` draws no ticks and no labels. `zones` colours the scale (see [Alarm zones](#alarm-zones)).
+
+Its colours:
+- `backgroundColor` fills the box, the surround around the dial.
+- `faceColor` is the dial face.
+- `foregroundColor` is the scale and the text.
+- `valueColor` is the value and the label text. Without it, the text stays in `foregroundColor`.
+- `needleColor` and `knobColor` are the needle and the knob it turns on.
+
+`alarmSensitive` (default false) draws the face in the channel's alarm severity colour (normal, minor, major or invalid), and white while the channel is disconnected, with the surround in that colour darkened 150%. The needle keeps `needleColor`.
+
+The value text is written with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)), or with `formatTemplate` and `exponentForm`, which override them.
+
+### Image frames
+
+An `image-view` whose image has several frames shows one of them:
+- `frameChannel` (a `pv-channel`, or a `formula://` channel for a calc) picks the frame: its value rounded to the nearest integer, counting from 0. An index past the last frame keeps the frame shown before. A negative index, or a calc that fails, draws the box solid black with no image. While the channel is disconnected, the image shows the disconnected cue other channel widgets show. When `frameChannel` is present, `framePeriodMs` is ignored.
+- `framePeriodMs` (a number, at least 0) above 0 cycles the frames, one per period, back to the first after the last. `0` shows the first frame only.
+- With neither, the file plays at its own timing, as before.
+
+A single-frame image looks the same with either field.
+
+### Content rotation
+
+`contentRotation` on an `image-view`, `rectangle`, `ellipse`, `polygon` or `line` turns the drawing clockwise by that many degrees (0 to 360, default 0), inside its box. The box doesn't move or change size, and the drawing is clipped to it:
+- An image turns about the point half the source image's height from its top-left corner, on both axes, in source pixels, mapped into the box. For a square image that is the centre.
+- A shape's turned outline is scaled down evenly until it fits the box, and centred in it.
+
+An `arc` doesn't take it. `contentRotation` is not the viewer's own rotation of a whole box, which it leaves as it is.
+
+### Strip charts
+
+A `strip-chart` plots each of its `traces` against a time axis that ends now and spans `timeRange` seconds (60 when it isn't a positive number). Each trace is `{ "pv": ..., "name": ..., "axis": ..., "traceType": ..., "lineWidth": ..., "color": ..., "visible": ... }`:
+- `pv` is the trace's channel, `name` its name in the legend, and `axis` the index into `yAxes` of the value axis it is drawn against (default 0).
+- `traceType`: `line` (the default), `step` (each value held until the next) or `none` (the samples without a line between them). `lineWidth` defaults to 2.
+- `visible` `false` leaves the trace out.
+
+Each of `yAxes` is `{ "title", "autoscale", "minimum", "maximum", "logScale", "grid", "visible", "color" }`. An axis with `autoscale` false spans `minimum` to `maximum` (default 0 to 100). `grid` draws grid lines on that axis and `showGrid` on every axis. `visible` false hides the axis, not its traces. `showLegend` draws the legend.
+
+The chart's colours:
+- `backgroundColor` is the plot area, inside the axes.
+- `surroundColor` fills the band around the plot area, behind the axes and the title. Without it, the band is drawn in `backgroundColor` too.
+- `foregroundColor` is the axes and their labels, and an axis's `color` overrides it for that axis.
+
 ### Widget definitions
 
 Each file in `screen-ir/widgets/` defines one IR widget type:
 - **`id`** is the IR `type` value and must equal the filename.
 - **`version`** is a semver string. Bump the major version on an incompatible `propSchema` change and the minor version on a compatible one, such as a new optional prop.
 - **`description`** says what the widget is.
-- **`supportsPv`**, **`supportsRules`** and **`supportsChildren`** say whether the widget binds a PV through a top-level `pv-channel` prop, whether rules can target it, and whether its node can have `children`. `waveform-plot` binds PVs only inside its `curves`, and `tabs` only inside its `pageChannel`, so their `supportsPv` is false.
+- **`supportsPv`**, **`supportsRules`** and **`supportsChildren`** say whether the widget binds a PV through a top-level `pv-channel` prop, whether rules can target it, and whether its node can have `children`. `waveform-plot` binds PVs only inside its `curves`, `strip-chart` only inside its `traces`, and `tabs` only inside its `pageChannel`, so their `supportsPv` is false.
 - **`propSchema`** is a JSON Schema (draft-07, `"$schema": "http://json-schema.org/draft-07/schema#"`) describing the node's `props`.
 
 **`format: "pv-channel"`** marks a string prop whose value is a PV address, such as `DEMO:A`, `ca://DEMO:A` or `pva://DEMO:A`, or a `formula://<name>` reference to a screen formula. A rule's `targetProperty` can't name a `pv-channel` prop.
@@ -237,7 +342,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 68/68 | |
+| `tools/check.py` (reference) | Level 2, 81/81 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

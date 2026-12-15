@@ -1,6 +1,6 @@
 {
   "id": "pv-label",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Displays a PV value as text with optional units, formatting, and alarm coloring.",
   "supportsPv": true,
   "supportsRules": true,
@@ -64,6 +64,18 @@
         "default": "default",
         "description": "How a number is written; see the README. default and string leave the text to the channel."
       },
+      "formatTemplate": {
+        "type": "string",
+        "description": "A C-style template with exactly one conversion for the value text; overrides format and precision. See the README."
+      },
+      "exponentForm": {
+        "type": "string",
+        "enum": [
+          "short",
+          "printf"
+        ],
+        "description": "short prints 1.23E3; printf prints 1.23e+03 as C printf and caQtDM do. See the README."
+      },
       "foregroundColor": {
         "type": "string"
       },
@@ -92,6 +104,15 @@
         "default": "normal",
         "title": "Font Style"
       },
+      "fontFace": {
+        "type": "string",
+        "enum": [
+          "proportional",
+          "fixed-width"
+        ],
+        "default": "proportional",
+        "description": "The kind of face the viewer picks: proportional or fixed-width. A screen names no font family; see the README."
+      },
       "align": {
         "type": "string",
         "enum": [
@@ -100,6 +121,25 @@
           "right"
         ],
         "default": "left"
+      },
+      "verticalAlign": {
+        "type": "string",
+        "enum": [
+          "top",
+          "middle",
+          "bottom"
+        ],
+        "description": "Where the text block sits in the label's box. Absent keeps the viewer's placement."
+      },
+      "textDirection": {
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "up",
+          "down"
+        ],
+        "default": "horizontal",
+        "description": "Which way the text reads: horizontal, up (bottom to top) or down (top to bottom). The text turns inside the box, and align runs along the text."
       },
       "precisionFromPV": {
         "type": "boolean",

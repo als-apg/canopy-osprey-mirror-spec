@@ -1,0 +1,225 @@
+{
+  "id": "pv-tank",
+  "version": "1.0.0",
+  "description": "A tank or bar that fills with a numeric PV's value between limits, with an optional scale.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": [
+      "pv"
+    ],
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel"
+      },
+      "minValue": {
+        "type": "number",
+        "default": 0,
+        "description": "The low end of the range when limitsFromPV is false."
+      },
+      "maxValue": {
+        "type": "number",
+        "default": 100,
+        "description": "The high end of the range when limitsFromPV is false."
+      },
+      "limitsFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "true: the range is the channel's display limits when they differ; else minValue to maxValue."
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "vertical",
+          "horizontal"
+        ],
+        "default": "vertical",
+        "description": "vertical fills from the bottom, horizontal from the left (see fillReversed)."
+      },
+      "logScale": {
+        "type": "boolean",
+        "default": false
+      },
+      "scaleVisible": {
+        "type": "boolean",
+        "default": true,
+        "description": "Draws the scale beside the bar."
+      },
+      "oppositeScaleVisible": {
+        "type": "boolean",
+        "default": false,
+        "description": "Also draws a scale on the opposite side."
+      },
+      "fillColor": {
+        "type": "string",
+        "description": "The fill."
+      },
+      "emptyColor": {
+        "type": "string",
+        "description": "The bar where it is not filled."
+      },
+      "foregroundColor": {
+        "type": "string",
+        "description": "The scale and its labels."
+      },
+      "backgroundColor": {
+        "type": "string",
+        "description": "Fills the box."
+      },
+      "fontSize": {
+        "type": "number",
+        "title": "Font Size (px)"
+      },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
+      "alarmBorder": {
+        "type": "boolean"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "default",
+          "decimal",
+          "exponential",
+          "engineering",
+          "compact",
+          "significant",
+          "hex",
+          "binary",
+          "string"
+        ],
+        "default": "default",
+        "description": "How the scale labels are written, as on pv-label; see the README."
+      },
+      "precision": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "enum": [
+              "fromPV"
+            ]
+          }
+        ],
+        "default": "fromPV"
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "false: the widget's own precision wins over the channel's."
+      },
+      "formatTemplate": {
+        "type": "string",
+        "description": "A C-style template with exactly one conversion for the scale labels; overrides format and precision. See the README."
+      },
+      "exponentForm": {
+        "type": "string",
+        "enum": [
+          "short",
+          "printf"
+        ],
+        "description": "short prints 1.23E3; printf prints 1.23e+03 as C printf and caQtDM do. See the README."
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false,
+        "description": "The fill takes the channel's alarm severity colour, and white while disconnected."
+      },
+      "zones": {
+        "type": "string",
+        "enum": [
+          "none",
+          "bands",
+          "blend",
+          "value"
+        ],
+        "default": "none",
+        "description": "How the alarm and warning zones colour the bar; see the README."
+      },
+      "zoneLimitsFrom": {
+        "type": "string",
+        "enum": [
+          "channel",
+          "stated",
+          "none"
+        ],
+        "description": "Where the zone limits come from: the channel's alarm limits, zoneLimits, or none (the whole range is normal)."
+      },
+      "zoneLimits": {
+        "type": "object",
+        "properties": {
+          "lowAlarm": {
+            "type": "number"
+          },
+          "lowWarning": {
+            "type": "number"
+          },
+          "highWarning": {
+            "type": "number"
+          },
+          "highAlarm": {
+            "type": "number"
+          }
+        },
+        "description": "The stated zone limits, used with zoneLimitsFrom stated."
+      },
+      "normalZoneColor": {
+        "type": "string",
+        "description": "The normal zone. Absent: the viewer's alarm palette."
+      },
+      "warningZoneColor": {
+        "type": "string",
+        "description": "The warning zones. Absent: the viewer's alarm palette."
+      },
+      "alarmZoneColor": {
+        "type": "string",
+        "description": "The alarm zones. Absent: the viewer's alarm palette."
+      },
+      "fillReversed": {
+        "type": "boolean",
+        "default": false,
+        "description": "true fills from the top (vertical) or the right (horizontal)."
+      },
+      "fillMode": {
+        "type": "string",
+        "enum": [
+          "minimum",
+          "zero",
+          "reference",
+          "center",
+          "whole",
+          "marker"
+        ],
+        "default": "minimum",
+        "description": "Where the fill starts, or how the value is marked; see the README."
+      },
+      "reference": {
+        "type": "number",
+        "description": "The value the fill starts from with fillMode reference."
+      }
+    }
+  }
+}

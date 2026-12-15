@@ -1,6 +1,6 @@
 {
   "id": "line",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Polyline with optional arrowheads. Vertices are relative to the widget's top-left corner.",
   "supportsPv": false,
   "supportsRules": true,
@@ -66,6 +66,13 @@
         "maximum": 100,
         "default": 0,
         "description": "Transparency percent; 100 = fully transparent (carries EDM's 'invisible' flag)."
+      },
+      "contentRotation": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 360,
+        "default": 0,
+        "description": "Degrees clockwise. The outline turns inside the unchanged box, scaled down to fit it and centred in it. See the README."
       }
     }
   }
