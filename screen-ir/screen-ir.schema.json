@@ -13,6 +13,11 @@
     "metadata": { "$ref": "#/$defs/ScreenMetadata" },
     "macros": { "type": "array", "items": { "$ref": "#/$defs/MacroDeclaration" } },
     "formulas": { "type": "array", "items": { "$ref": "#/$defs/FormulaDeclaration" } },
+    "localChannels": {
+      "description": "loc:// channels the viewer declares when the screen starts, in the loc://<name>?type=<type>&init=<value> grammar, so each one's initial value holds before, and whether or not, any widget naming it is drawn.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^loc://" }
+    },
     "root": { "$ref": "#/$defs/WidgetNode" }
   },
   "$defs": {
@@ -25,7 +30,11 @@
         "source": { "$ref": "#/$defs/ScreenSource" },
         "size": { "$ref": "#/$defs/ScreenSize" },
         "description": { "type": "string" },
-        "author": { "type": "string" }
+        "author": { "type": "string" },
+        "colorMode": {
+          "description": "light: the screen, and every colour it doesn't state, draws in the light mode of its colours whatever the viewer theme; the viewer chrome still follows the theme. An embedded screen's own colorMode governs its subtree. Absent: the screen follows the viewer theme.",
+          "enum": ["light"]
+        }
       }
     },
     "ScreenSize": {
@@ -56,7 +65,22 @@
       "properties": {
         "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
         "default": { "type": "string" },
-        "description": { "type": "string" }
+        "description": { "type": "string" },
+        "hostValue": {
+          "description": "The viewer fills the macro at run time, ignoring any value passed for its name: file-name, file-path and file are the base name, the directory and the whole of metadata.source.sourceFile; start-time and start-date are when the screen was opened, in caQtDM's formats. With sourceFile absent, default is used.",
+          "enum": ["file-name", "file-path", "file", "start-time", "start-date"]
+        },
+        "derivedFrom": {
+          "description": "The macro's value is the value passed for macro with every non-overlapping match of pattern (an ECMAScript regex) replaced by replacement, as Qt's QString::replace does; in replacement, \\N is a back-reference and every other character is literal. When macro has no value, or pattern doesn't compile, default is used.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["macro", "pattern", "replacement"],
+          "properties": {
+            "macro": { "type": "string" },
+            "pattern": { "type": "string" },
+            "replacement": { "type": "string" }
+          }
+        }
       }
     },
     "FormulaDeclaration": {
@@ -71,6 +95,10 @@
         "bindings": {
           "type": "object",
           "additionalProperties": { "type": "string" }
+        },
+        "initialValue": {
+          "description": "The formula channel's value from the first frame until its first computed answer in this screen instance; never again once it has answered. It isn't an answer for write safety, and not a fallback for a lost input.",
+          "type": ["number", "string"]
         }
       }
     },
@@ -117,6 +145,25 @@
                 { "enum": ["bottom-left", "bottom-right", "top-left", "top-right", "center", "above", "below", "left-of", "right-of"] },
                 { "$ref": "#/$defs/MacroString" }
               ]
+            },
+            "hoverText": {
+              "description": "Authored hover text (a Qt toolTip, a Phoebus tooltip), shown on hover even in a viewer whose hover details are switched off. Separate from hoverLabel. Macros expand.",
+              "type": "string"
+            },
+            "hoverShowsChannels": {
+              "description": "true: on hover the widget shows the macro-expanded names of the channels it reads, its channel props and the channels its visible rule reads, one per line, with hoverText (when set) after them. Follows the viewer's hover-details switch. Default false.",
+              "type": "boolean"
+            },
+            "hoverDisplay": {
+              "description": "While the pointer is over the widget, the screen file (resolved as an embedded screen's file is) is drawn next to the pointer with macros, after delayMs (absent or 0: at once). It follows the pointer, goes away when the pointer leaves, and takes no input.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["file"],
+              "properties": {
+                "file": { "type": "string" },
+                "macros": { "type": "object", "additionalProperties": { "type": "string" } },
+                "delayMs": { "type": "number", "minimum": 0 }
+              }
             },
             "outlineColor": {
               "description": "A resting outline drawn just inside the widget's box: a CSS color or a ColorRole. A rule targeting outlineColor binds it to live data.",

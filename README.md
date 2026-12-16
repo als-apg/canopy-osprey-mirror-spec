@@ -57,7 +57,7 @@ A reader that finds any error serves `canopy-default` alone and reports the erro
 
 ### Props every widget accepts
 
-The schema types sixteen props on every widget.
+The schema types nineteen props on every widget.
 
 Hover label and outline:
 - `hoverLabel`: text shown while the pointer is on the widget. A widget shows it when its actions run on a click (a non-empty `props.actions` list and `actionsOn` `click`), and any widget shows it when `hoverLabelAlways` is set.
@@ -66,6 +66,11 @@ Hover label and outline:
 - `outlineColor`: a CSS color or a ColorRole, for a resting outline drawn just inside the widget's box.
 - `outlineWidth`: the outline's width in authored px, at least 0 (default 2).
 - `outlineStyle`: `solid` (the default) draws the outline in one colour. `outset` draws it as caQtDM's caLineEdit frame: the top and left edges in the outline colour darkened (200%), the bottom and right edges lightened (150%), so the box looks raised. A ColorRole is resolved to its colour first; a colour that can't be resolved is drawn `solid`.
+
+Hover text and hover displays:
+- `hoverText`: authored hover text, such as a Qt `toolTip` or a Phoebus tooltip. A viewer shows it on hover even when its hover details are switched off. It is separate from `hoverLabel`, which keeps its meaning. Macros in it are expanded.
+- `hoverShowsChannels`: `true` makes the widget show, on hover, the macro-expanded names of the channels it reads, one per line. They are its channel props and the channels its `visible` rule reads. A `loc://` channel is shown without its `?…` query. A `formula://` channel prop is shown as its formula's name. A `visible` rule's channels are its `pvs`, or its formula's bindings; a `formula://` pv in them is expanded to the channels its declaration binds, recursively. When `hoverText` is set, it follows them as `name: tip`. This follows the viewer's hover-details switch. Default `false`.
+- `hoverDisplay`: `{ "file": ..., "macros": ..., "delayMs": ... }`, with `file` required. While the pointer is over the widget, the screen `file` is drawn next to the pointer, with `macros` (an object of strings), after `delayMs` milliseconds (absent or `0`: at once). `file` is resolved as an embedded screen's file is. The drawn screen follows the pointer, goes away when the pointer leaves, and takes no input.
 
 Actions (see the list below):
 - `actionsOn`: where the widget offers its actions. `click` (the default) runs them on a click. `menu` offers each action as a row at the top of the widget's right-click menu, above the viewer's own rows for the widget, and a click runs nothing. A row runs its one action exactly as a click would run it, under the same deployment gate and write confirmation. A container's menu rows are offered over its own area; a child's menu answers over the child.
@@ -92,7 +97,10 @@ Visibility:
 - `open_webpage`: `url`;
 - `open_file`: `file`;
 - `run_script`: a script the source screen runs in its display program (a Phoebus script action), with an optional `file`, the script file it names (absent for a script kept inside the source screen), and an optional `description`;
-- `close_display`.
+- `close_display`;
+- `reload_display`: re-reads the hosting screen from its source with its current macros, replaced ones included, and starts it fresh;
+- `print_display`: prints the hosting screen;
+- `maximize_display`: an optional boolean `fullScreen`. Shows the hosting screen's window or tile maximized, or full screen when `fullScreen` is `true`.
 
 The schema doesn't check the list. A reader that finds a malformed entry ignores the whole list, not just that entry: the actions run as a sequence, and running part of it could do something the author didn't intend.
 
@@ -110,6 +118,20 @@ An `embedded-display`'s `resize` says how the screen it loads fits the box. Thes
 - `fit`: scaled to fit the box, keeping its aspect.
 - `stretch`: scaled to fill the box, each axis on its own.
 - `size-to-content`: the box takes the size of the screen.
+
+### Macros, formulas and local channels
+
+A `macros[]` entry declares a macro by `name`, with a `default` (required on a screen, forbidden on a template; see [Semantic rules](#semantic-rules)). Two optional fields say where its value comes from instead of the caller:
+- `hostValue` makes the viewer fill the macro at run time. `file-name`, `file-path` and `file` are the base name, the directory and the whole of the screen's `metadata.source.sourceFile`; a converter stamps that with the source file's path relative to the converted tree. `start-time` and `start-date` are when the screen was opened, in caQtDM's formats. With `sourceFile` absent, the declaration's `default` is used. A viewer always fills a `hostValue` macro: a value passed for its name (in a URL, by `open_display`) is ignored, as caQtDM's built-in macros override passed ones. A hover display is a window of its own, as in caQtDM, and takes its own file macros and open time. In an embedded screen the file macros and the open time come from the top screen hosting it, as caQtDM's are per window. A reload resets the open time.
+- `derivedFrom`, `{ "macro": ..., "pattern": ..., "replacement": ... }` with all three required, makes the macro's value the value the caller passes for `macro`, with every non-overlapping match of `pattern` (an ECMAScript regular expression) replaced by `replacement`, as Qt's `QString::replace` does. In `replacement`, `\N` is a back-reference and every other character, `$` included, is literal. `replacement` and `default` are macro-expanded with the screen's macros before use, as caQtDM expands plain macros first. When `macro` has no value, or `pattern` doesn't compile, the declaration's `default` is used. A converter sets that `default` to the form's `=default` text when one is written, else to the text as written.
+
+A `formulas[]` entry may carry `initialValue`, a number or a string: the formula channel's value from the first frame until its first computed answer. It shows only while the formula has never answered in this screen instance, and only for a formula that resolves. An error or a missing value before the first answer keeps it on screen, with the error kept for the hover. Once the formula has answered, a lost input gives no current result, never `initialValue` again, even when the channel is closed and reopened (on a tab page, a hidden node, an embedded screen drawn again). `initialValue` isn't an answer for write safety and isn't a fallback. It seeds a formula channel only: a `loc://` channel's `init` is that channel's value and answers rules as any value does.
+
+`localChannels`, next to `formulas`, is a list of `loc://` addresses in the grammar `loc://<name>?type=<type>&init=<value>`. The viewer declares each one when the screen starts, so its initial value holds before, and whether or not, any widget naming it is drawn.
+
+### Colour mode
+
+`metadata.colorMode` `light` draws the screen, and every colour it doesn't state, in the light mode of its colours whatever the viewer theme; the viewer's own chrome still follows the theme. An embedded screen's own `colorMode` governs its subtree. Without `colorMode`, a screen follows the viewer theme.
 
 ### Semantic rules
 
@@ -300,6 +322,18 @@ The chart's colours:
 - `surroundColor` fills the band around the plot area, behind the axes and the title. Without it, the band is drawn in `backgroundColor` too.
 - `foregroundColor` is the axes and their labels, and an axis's `color` overrides it for that axis.
 
+### Macro choosers
+
+A `macro-chooser` chooses the value of one of the screen's macros, as caQtDM's caMacroControl does, and as a line edit wired to caReplaceMacro does with `entry` `typed`. Its props:
+- `macroName`: the macro it chooses.
+- `entry`: `list` picks one of `choices`; `channel` offers the states of the enum channel `pv`; `typed` edits the value of the fixed `macroName`, committed on Enter.
+- `choices`: the list's entries, exactly caQtDM's combobox entries, including the leading blank one.
+- `reloadOnChange`: `true` makes selecting an entry whose index is above 0 reload the hosting screen with the macro replaced. The blank entry never reloads.
+- `addsMissingMacro`: whether a key the screen doesn't have is added. A key the screen has is one the caller passed or one replaced since, never a declared default. It governs only keys the screen doesn't have.
+- `nameChannel`, `valueChannel` and `indexChannel`: `pv-channel` props. A bound channel acts only on a change after the first value it delivers; that first value, a `loc://` init included, is never a choice. `nameChannel` sets the macro key and never reloads. `valueChannel` (with `entry` `list`) selects its value's entry when `choices` already holds it, without appending; otherwise it appends the value, or replaces the entry it appended before, and selects it. `indexChannel` *i* selects `choices[i]`.
+
+At start the selected entry is the value of `macroName` when it was passed or replaced, appended when `choices` doesn't hold it. When `macroName` wasn't passed, the start selection is the blank entry and nothing is appended. The start selection is never a choice and never reloads.
+
 ### Widget definitions
 
 Each file in `screen-ir/widgets/` defines one IR widget type:
@@ -342,7 +376,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 81/81 | |
+| `tools/check.py` (reference) | Level 2, 97/97 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
