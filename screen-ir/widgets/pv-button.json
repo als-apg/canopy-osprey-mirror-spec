@@ -1,6 +1,6 @@
 {
   "id": "pv-button",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Action button that writes press/release values to a PV.",
   "supportsPv": true,
   "supportsRules": true,
@@ -63,6 +63,11 @@
           "string"
         ]
       },
+      "writesOnPress": {
+        "type": "boolean",
+        "default": true,
+        "description": "false: a press writes nothing; a pointer press arms the release, which writes releaseValue when it is stated. See the README."
+      },
       "fontSize": {
         "type": "number",
         "title": "Font Size (px)"
@@ -111,6 +116,11 @@
         "minimum": -1,
         "maximum": 31,
         "description": "The bit of the channel's integer value the widget shows (and, for a control, the only bit it writes). -1: the whole value."
+      },
+      "signedWord": {
+        "type": "boolean",
+        "default": false,
+        "description": "With bit 31: the write sends the word as a signed 32-bit value (bit 31 set is negative)."
       },
       "onImage": {
         "type": "string",

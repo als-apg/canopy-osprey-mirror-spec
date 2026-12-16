@@ -1,6 +1,6 @@
 {
   "id": "pv-byte-led",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Multi-bit status indicator: a row of LEDs driven by individual bits of an integer PV.",
   "supportsPv": true,
   "supportsRules": true,
@@ -60,6 +60,11 @@
           "type": "string"
         },
         "description": "One label per bit: the first for the bit at `shift`, the next for the bit above it. A bit past the end of the list has none."
+      },
+      "labelsChannel": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "An enum channel whose state labels name the bits by absolute bit: the i-th LED, the bit at shift + i, takes state label shift + i. labels win where both are set. See the README."
       },
       "foregroundColor": {
         "type": "string"

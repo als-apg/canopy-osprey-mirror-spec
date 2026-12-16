@@ -1,6 +1,6 @@
 {
   "id": "pv-checkbox",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Toggle bound to a boolean or integer PV.",
   "supportsPv": true,
   "supportsRules": true,
@@ -63,6 +63,20 @@
         ],
         "default": "normal",
         "title": "Font Style"
+      },
+      "onValue": {
+        "type": [
+          "number",
+          "string"
+        ],
+        "description": "With offValue: the box is a three-state toggle; a click from unchecked or partly checked writes onValue. See the README."
+      },
+      "offValue": {
+        "type": [
+          "number",
+          "string"
+        ],
+        "description": "With onValue: a click from checked writes offValue. See the README."
       }
     }
   }

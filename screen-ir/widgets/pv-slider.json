@@ -1,6 +1,6 @@
 {
   "id": "pv-slider",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Slider control bound to a PV setpoint.",
   "supportsPv": true,
   "supportsRules": true,
@@ -57,6 +57,11 @@
           "stated"
         ],
         "description": "Where the upper end of the range comes from. channel takes the channel's display limit when lowerLimit and upperLimit differ, else the stated max; stated takes the stated max. If either end is still missing, minSource or maxSource is absent, or min is not below max, the range is found as without them."
+      },
+      "increment": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "The step of the arrow keys, a press on the trough and the mouse wheel. Absent: the slider moves as without it. See the README."
       }
     }
   }

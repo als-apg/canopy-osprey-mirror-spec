@@ -148,7 +148,7 @@ A rule's `formula` may be written with or without the `formula://` prefix; eithe
 
 ### Text
 
-The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button`, `pv-byte-led`, `pv-checkbox`, `pv-meter` and `pv-tank`) take, beside `fontSize`:
+The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button`, `pv-byte-led`, `pv-checkbox`, `pv-spinbox`, `pv-meter` and `pv-tank`) take, beside `fontSize`:
 - `fontWeight`: `normal` (the default) or `bold`.
 - `fontStyle`: `normal` (the default) or `italic`.
 
@@ -175,6 +175,7 @@ Text that doesn't fit the box is cut at the box.
 - `compact`: `decimal` when the magnitude is above 0.0001 and below 10000, else `exponential`.
 - `significant`: that many significant digits, as Java's `%g`.
 - `hex`, `binary`: `0x` or `0b` and the integer part, padded with zeros to the digits; a negative value as its 64-bit two's complement.
+- `octal` (on `pv-text-input`): `O` and the octal digits of the value truncated toward zero, unpadded; a negative value down to −2^31 as its 32-bit two's complement. With `entryBase` `hex`, `hex` takes the same form (see [Entries in a base](#entries-in-a-base)).
 - `default` (or none) and `string` leave the text to the channel.
 
 `pv-label`, `pv-meter` and `pv-tank` also take `formatTemplate`, a C-style template. When it is present it overrides `format` and `precision`. It holds exactly one conversion, `%[-+ 0#]*[0-9]*(\.[0-9]+)?(hh|h|l|ll)?[diuoxXeEfgG]` (flags, a width, a precision, a length, and the conversion), and `%%` for a literal percent. The text around the conversion is printed as written, so for 255 `"%.1f mA"` writes `255.0 mA` and `"0x%04x"` writes `0x00ff`. An integer conversion (`d`, `i`, `u`, `o`, `x`, `X`) prints the value truncated toward zero; on an enum channel the value is the state index. A template that doesn't parse, with no conversion, two, or an unknown one, is ignored, and the widget writes as if it were absent.
@@ -192,6 +193,8 @@ A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation`
 `labels[k]` names the bit at `shift + k`. A label is drawn in `foregroundColor` and the widget's font, on one line, and text that doesn't fit is cut:
 - On a square LED, the label is centred over the LED. In a row it reads bottom to top. When the label and the LED have a similar brightness, the label is drawn black on a bright LED and white on a dark one. With colour channels from 0 to 1, a colour's brightness is `299 R + 587 G + 114 B`; two brightnesses are similar when they differ by less than 350, and an LED is bright above 410.
 - Beside a round LED, the label sits 4 px from the circle. In a column it is to the right of the circle, centred on it vertically. In a row it is below the circle and reads bottom to top, its end next to the circle.
+
+`labelsChannel` (a `pv-channel`) names the bits from the state labels of that enum channel, by absolute bit: the LED of the bit at `shift + i` takes state label `shift + i`, where `labels[i]` would name it. The labels are drawn as `labels` are. A bit beyond the last state label shows its bit number, and a present but empty label shows empty. While the channel has never connected, every bit shows its number; a channel lost after it answered keeps its last labels. `labelsChannel` draws no disconnected cue of its own: the widget's cue follows `pv` alone. Where both are set, `labels` win.
 
 ### Group frames
 
@@ -240,6 +243,113 @@ The page is selected whatever the write's outcome, including when writes are off
 `minValue` and `maxValue` (numbers) on a `pv-text-input` limit what an operator can enter. The pair applies only when both are present. `limitsFromPV: true` uses the channel's display limits instead; absent, it is false (unlike `pv-spinbox`, where it defaults to true). Every numeric channel is checked, integer and floating-point alike: a connected number value with no enum choices. Enum and string channels, and `loc://` and `formula://` channels, are never checked. Equal limits mean no check. An entry out of range is neither staged nor written, and the reason shows beside the field.
 
 `minSource` and `maxSource` (`channel` or `stated`) on a `pv-slider` say where each end of its range comes from. A `channel` end takes the channel's display limit when its lower and upper limits differ, and the stated value otherwise. A `stated` end takes the stated `min` or `max`. If either end is still missing, either source is absent, or the minimum is not below the maximum, the slider finds its range as it does without them.
+
+### Writes
+
+The widgets below carry caQtDM's writers. Each rule has an id (W-01 to W-53), and a widget writes exactly what its rule states: never another value, and nothing where the rule says nothing is written. Besides the cases a rule names, nothing is written while the widget is inert (disabled by `enabled` false, blocked by `writesBlockedReason`, or with writes off) or without write access. Inertness is read again at each gesture, at every repeat tick and at every wheel event.
+
+These terms have one meaning in every rule:
+- **Channel kind**: the kind of value the widget's channel reports. A **scalar channel** reports a number, a **string channel** a string, and an **enum channel** a state with its state labels. Any other kind (a waveform, a table), or no kind known (a channel that is not connected), writes nothing in every rule. The numeric writers (an entry's base reading, the digit wheel, slider steps, bit cells) write only on a scalar channel. On an enum or a string channel a widget writes nothing except where its rule states a value for that kind. A state label is never read as a number: a label `ADD` is not hex 0xADD. A scalar channel's own type (integer or floating point) is not known to the viewer: it sends the value the rule states, and the control system converts it to the record's type.
+- **Integer text**: after trimming, an optional sign and decimal digits only, within the signed 32-bit range.
+- **Number text**: after trimming, the whole text is a finite decimal number (sign, digits, an optional point and fraction, an optional exponent), or `0x` or `0X` followed by hex digits only.
+- **Number-like text**: blank text, or text that is not number text but starts, after an optional sign, with a digit or a decimal point: `0b101`, `0o17`, `12abc`, `1.5x`. It is never read as a number: where a rule reads a text as a value, number-like text writes nothing.
+- **Shown value**: the value the widget draws from the readback, the channel's latest value. **Draft**: a value the operator set that is not yet written.
+- **Control limits**: the channel's control limits (DRVL and DRVH), known only when both are numbers and the low one is below the high one.
+- **Asks**: a write would open a dialog first: a confirmation (the deployment's, or `confirmWrites`) or a write password not yet given. A held button or trough makes one step per press while a write asks, so dialogs never queue.
+
+Keyboard: Enter and Space activate a `pv-button` as a click does. So a bit cell, bit 31 included, writes from the keyboard (W-39), and so does a button whose press writes. A button with `writesOnPress` false never writes from the keyboard (W-35).
+
+### Entries in a base
+
+`entryBase` on a `pv-text-input` is the base typed text is read in: `decimal` (the default: the entry as without it), `octal` or `hex`. It is stated with the matching `format`: `octal` with `octal`, `hex` with `hex`. With `entryBase` `octal` or `hex`:
+- **W-01** Enter writes the typed text read in base 8 as an unsigned number u. An `O` is stripped only when it is the very first character, upper case, and followed by at least one more character; then only octal digits may follow. Blanks before the digits, and trailing blanks or a trailing shown unit, are ignored. u below 2^31 writes u; u from 2^31 to below 2^32 writes u − 2^32, the signed 32-bit word. On a string channel Enter writes the typed text verbatim as a string, empty text included, with no base reading and no limit check. On a scalar channel nothing is written for empty text, a bare `O`, ` O17` or `o17`, a sign, any character that is not an octal digit, u of 2^32 or more, or a written value outside `minValue` and `maxValue` when they differ, or outside the channel's display limits with `limitsFromPV`. Nothing is written on an enum channel, or on Enter auto-repeat.
+- **W-02** Enter on untouched text (no draft) writes the value the text shows (W-05), the readback truncated toward zero; on a string channel the shown text as a string. Nothing is written before the first readback, on an enum channel, or outside the limits as in W-01.
+- **W-03** With `hex`, Enter writes the text read in base 16: an optional `0x` or `0X`, then hex digits of either case only, with W-01's blanks and 32-bit word; on a string channel as in W-01. Nothing is written as in W-01 for a character that is not a hex digit, and for empty text, a bare `0x` or `g1`.
+- **W-04** Enter on untouched hex text writes as in W-02.
+- **W-05** On a scalar channel the field shows `O` and octal digits, or `0x` and lower-case hex digits, unpadded, of the readback truncated toward zero. A negative readback down to −2^31 shows its 32-bit two's complement: −7 shows `0xfffffff9` and `O37777777771`, and typing `fffffff9` writes −7 by W-03. An enum channel shows its state label, a string channel its text. The `hex` format of a field without `entryBase` keeps its form in [Number formats](#number-formats).
+- **W-06** ArrowUp and ArrowDown write nothing. They set the draft to the shown 32-bit word plus or minus 1 (10 with Shift), held within 0 to 2^32 − 1 and never wrapping, as text in the field's base. Only a following Enter writes it (W-01, W-03). On a string or an enum channel the arrows change nothing.
+- **W-07** Dropping text on the field, leaving it, or Escape writes nothing; the field shows the readback text again.
+- **W-40** A readback that changes while a draft is typed replaces the draft with the new readback's text, so a following Enter writes what is shown (W-02, W-04).
+- **W-42** No context menu or input dialog writes.
+- **W-43** No file dialog writes, on a string channel either.
+
+Without `entryBase`, or with `decimal`, Enter on untouched text writes nothing, as before.
+
+### Digit wheels
+
+`digitStepping` on a `pv-spinbox` draws a digit wheel in place of the spin box. `per-digit` draws the sign, each digit with an up and a down button, and the decimal point. `selected-digit` draws one row of digits and one pair of up and down buttons, which step the selected digit. Absent, the spin box is as without it. `integerDigits` and `decimalDigits` (integers, 0 or more), `maxChannelPrecision` (0 to 18, default 4) and `writeOn` (`step`, the default, or `apply`) apply only with `digitStepping`.
+
+The digits and the range:
+- **W-08** With `integerDigits` and `decimalDigits` both stated, the digits are fixed: the integer digits held within 1 to 18, the decimals within 0 to 18 minus the integer digits.
+- **W-09** With neither stated, the digits are sized from the channel, at connect, at reconnect and at every change of its limits or precision, from that change's values. The decimals are the channel's precision held within 0 to `maxChannelPrecision`. The integer digits are ⌊log10 M⌋ + 1 when M > 1, else 1, where M is the largest of \|range low\|, \|range high\| and \|value\| over W-11's limit source before the digit capacity applies. Both are then held as in W-08.
+- **W-10** With only `decimalDigits` stated, the decimals are `decimalDigits` held within 0 to 18 minus the integer digits, and the integer digits are sized as in W-09.
+- **W-11** The range is the limit source intersected with the digit capacity ±(10^int − 10^−dec). With `limitsFromPV` (the default) the source is the channel's display limits when they differ by more than 0.001, else ±100000; with `limitsFromPV` false it is `minValue` and `maxValue`. It is recomputed as in W-09. Limits are used as given and never swapped: a source whose low end is above its high end refuses every step and typed write.
+
+`per-digit` gestures:
+- **W-12** A primary click on a digit's up or down button writes the shown value plus or minus that digit's unit, computed in fixed point. The shown value is the readback rounded to the decimals and held within the capacity: 99.96 at 2 integer digits and 1 decimal shows 99.9, and down writes 98.9. One write per click, with no auto-repeat. Nothing is written when the result is outside W-11's range, the source's low end is above its high end, the value does not fit the digits (shown as `*`), the click has a modifier key, there is no readback yet, or the channel is not a scalar channel.
+- **W-13** A digit is selected by a mouse press on it (any button; never by hover, never by a press on a step button), or by ArrowLeft or ArrowRight key-up: from no selection both select the leftmost digit, then each moves one digit and stops at the ends. ArrowUp or ArrowDown key-up with keyboard focus then steps the selected digit as in W-12, one write per key-up, modifier keys ignored. Nothing is written with no digit selected, or as in W-12. The pointer leaving the widget clears the selection, keeping it for W-45, and shows the readback again.
+- **W-14** A double-click on the sign, a digit, the point or the margin opens a typed entry; a double-click on a step button is two W-12 clicks. Enter writes the typed decimal number text, at most the digits plus 2 characters, rounded to the decimals. Nothing is written for text that is not decimal number text (`0x…`, number-like text), a value outside W-11's range or equal to the shown value, Escape or leaving the entry, a value shown as `*`, or as in W-12.
+- **W-44** Space on a focused step button writes as in W-12, once per Space, modifier keys ignored. Enter writes nothing.
+
+`selected-digit` gestures:
+- **W-15** With a digit selected (as in W-13), a click on the up or down button writes on release over the button, never on press: the shown value plus or minus the selected digit's unit, as in W-12, the range checked on the shown value after each step. Nothing is written with no digit selected, on a release off the button (unless W-16's hold has started), or as in W-12. The pointer leaving the widget clears the selection, keeping it for W-45, and shows the readback again.
+- **W-16** Holding the up or down button writes W-15's step at 500 ms, then every 200 ms, reading the selection again at each tick. A release over the button writes one more step, a release off it nothing more, and leaving the widget stops the ticks. While a write asks, a press makes one step only.
+- **W-17** ArrowUp or ArrowDown key-up with a digit selected and keyboard focus writes as in W-15, one write per key-up, modifier keys ignored. Key-down writes nothing.
+- **W-18** A double-click on the digits writes nothing; a double-click on a step button is two W-15 clicks.
+
+Both:
+- **W-19** The mouse wheel writes nothing.
+- **W-45** Tab key-up arriving at the widget writes nothing; it restores the selection kept when the pointer last left, so a following arrow writes by W-13 or W-17.
+- **W-48** No context menu changes the limits or precision, or writes.
+- **W-53** The wheel writes only from the gestures above: no other widget sets its value.
+
+`writeOn` `apply` (with `per-digit`):
+- **W-20** The W-12, W-13, W-14 and W-44 gestures write nothing: they change the shown value, the draft, and while the widget is enabled the apply button's text turns red. An equal or out-of-range value changes nothing; without write access the gestures do not change the draft; leaving the widget keeps it.
+- **W-21** An unmodified primary click on the apply button writes the shown value at the digit scale, once: the draft, or the readback when nothing was stepped. The red mark clears on every click, whether or not it writes. Nothing is written for a value shown as `*`, a click with a modifier key, a source whose low end is above its high end, a channel that is not a scalar channel, or a channel that is not connected. The screen asks no confirmation for it (`confirmWrites` is not read); a deployment that confirms every write still confirms it.
+- **W-22** A readback update replaces the draft, but the red mark stays until an apply click, so a later click writes the readback.
+- **W-46** A digit wheel with `enabled` false writes nothing; a converter states it for an apply wheel whose apply button is hidden.
+- **W-47** Space or Enter on the focused apply button writes nothing.
+
+### Three-state toggles
+
+`onValue` and `offValue` (each a number or a string) on a `pv-checkbox`, both stated, make the box a three-state toggle: unchecked, partly checked and checked. With either absent the box is as without them, whatever its `kind`. The box state is the widget's own: each readback update while connected sets it (W-26), and each click steps it, so a click after a write that left the readback unchanged steps from the stepped state.
+- **W-23** A click or Space on an unchecked box writes `onValue`, and the box becomes partly checked.
+- **W-24** A click or Space on a partly checked box writes `onValue`, and the box becomes checked.
+- **W-25** A click or Space on a checked box writes `offValue`, and the box becomes unchecked.
+- **W-26** The values are trimmed, and read at the write by channel kind. A scalar channel gets a number, or integer text, as that number, and nothing for any other text. An enum or a string channel gets the value as a string, integer text included; the control system matches a state label, then a number. At each readback update, on a scalar channel the box is checked when the readback equals `onValue` as a number, unchecked when it equals `offValue`, else partly checked; on an enum channel the same against the readback's state label; on a string channel it is always partly checked.
+- **W-50** The label has no mnemonic: no Alt key combination writes.
+
+### Slider steps
+
+`increment` (a number above 0) on a `pv-slider` steps it by the rules below. Absent, the slider moves as without it. Every step writes only on a scalar channel.
+- **W-27** The arrow keys along the slider (ArrowLeft and ArrowRight on a horizontal slider, ArrowUp and ArrowDown on a vertical one) step the shown value, the readback held within the slider's range, by `increment`, by 10 × `increment` with Ctrl (Cmd on macOS), with no multiplier for Shift, held within the range. They need keyboard focus, which only a click on the slider gives (never Tab) and the pointer leaving takes away. The value is written once, at key-up, with the steps since added up: readback 120 on 0 to 100, Down writes 99. A key step does not move W-28's base. Nothing is written for the other arrows, Home, End, PageUp or PageDown, without keyboard focus, or for a result equal to the shown value.
+- **W-28** A primary-button press on the trough inside the slider, off the handle, writes the base value plus `increment` toward the pointer's side of the handle, never a jump to the pointer and never snapped to a grid. The base is the last readback, moved by each trough or wheel step since (never by a key step). Then a result above the high control limit writes the high control limit, one below the low control limit the low one, and a step that crosses a display limit from inside stops at it. A base outside the range is not held within it first: readback 120 on 0 to 100, a press below the handle writes 119. One write per step. Nothing is written when the control limits are not known, for a press on the handle (W-31) or outside the slider, or for any other button.
+- **W-29** Holding the trough press repeats W-28 every 200 ms, the first time 200 ms after the press, in the direction fixed at the press, each step from the previous step's value, on past the pointer to the limit and not stopped by leaving the slider. The release ends it. While a write asks, a press makes one step only.
+- **W-30** The mouse wheel, with no focus needed, writes W-28's base plus `increment` in the direction of the wheel's turn (up or away raises), held as in W-28, one write per wheel event. Nothing is written as in W-28, or for a turn of zero.
+- **W-31** Dragging the handle writes the value under the pointer once, at release, not snapped to `increment`.
+- **W-49** No context menu changes the increment or writes a value.
+
+### Button writes
+
+`writesOnPress` (boolean, default true) and `signedWord` (boolean, default false) on a `pv-button` say what a press writes and how bit 31 is written. W-40 is the text entry's rule (see [Entries in a base](#entries-in-a-base)).
+
+Press and release values, on every `pv-button`:
+- **W-41** `pressValue` and `releaseValue` are read at the write, after macro expansion. A stated value that is empty or blank writes nothing, never the default press value 1. A string channel gets the text verbatim as a string. An enum channel gets text equal to a trimmed state label as that string, else integer text naming a state (0 to the number of states − 1) as that number, else nothing. A scalar channel gets number text as that number, and nothing for number-like or other text: `0b101` and a blank write nothing. A number value is read as its text.
+
+With `writesOnPress` false:
+- **W-32** A primary-button press writes nothing; with `releaseValue` stated it arms the release.
+- **W-33** The primary-button release that ends the armed press, wherever the pointer is, writes `releaseValue` read by W-41. Nothing is written without a press armed on this button by the same pointer, for a value that is empty or blank, for number-like text, or when the widget is inert at the press or at the release.
+- **W-34** Without `releaseValue`, neither press nor release writes.
+- **W-35** Space, Enter and a mnemonic write nothing: the release write is armed only by a pointer press.
+- **W-51** A double-click writes `releaseValue` twice, as two W-33 releases, and nothing on press.
+- **W-52** A middle-button press and drag writes nothing.
+- **W-53** No other widget presses or releases the button.
+
+Bit cells:
+- **W-36** A click on a `pv-button` with `bit` b from 0 to 30 writes the last readback word with bit b flipped, in the readback's own sign. Nothing is written before the first readback, or on a channel that is not a scalar channel.
+- **W-37** With `bit` 31 and `signedWord`, a click while bit 31 is clear writes the word with bit 31 set, as a negative signed 32-bit value: 0 writes −2147483648, 5 writes −2147483643. Nothing is written as in W-36.
+- **W-38** With `bit` 31 and `signedWord`, a click while bit 31 is set writes the word with bit 31 cleared: −2147483648 writes 0, −2147483643 writes 5. Nothing is written as in W-36.
+- **W-39** Enter and Space activate a bit cell as a click does, bit 31 included, and write that click's W-36 to W-38 value.
 
 ### Tanks
 
@@ -334,13 +444,40 @@ A `macro-chooser` chooses the value of one of the screen's macros, as caQtDM's c
 
 At start the selected entry is the value of `macroName` when it was passed or replaced, appended when `choices` doesn't hold it. When `macroName` wasn't passed, the start selection is the blank entry and nothing is appended. The start selection is never a choice and never reloads.
 
+### Tables
+
+A `pv-table` shows its `channels` read-only, as caQtDM's caTable does: one row per channel, in order, and three columns, the name, the value and the units. Its look:
+- Numbered column and row headers, as Qt draws them; alternating row colours; rows 20 px high.
+- `columnWidths` sets the widths of the three columns, in that order.
+- The name column shows `names[i]` for the channel `channels[i]`, and the channel as given when `names` has no entry for it. A converter states in `names` the name caQtDM shows: macros expanded, and a soft variable's own name rather than its `loc://` address.
+
+A row's value:
+- A double is written with its channel's precision at connect, or with `precision` when `precisionFromPV` is false. Precision is capped at 17, and a negative one writes the value in exponential form.
+- An enum or string channel shows its text.
+- A row whose channel is lost shows `NC` in its value and units cells. One row's channel never stands for the table: a lost or unconnected row doesn't put the whole-widget disconnected cue on it.
+
+Without `alarmSensitive` no cell is coloured. With it, the value **and** units cells of each row take that row's alarm colour:
+- A numeric row takes its channel's severity, or, when `minValue` and `maxValue` are both stated, User limits: major outside `minValue` to `maxValue`, NO_ALARM inside, whatever the channel reports.
+- An enum or string row always takes its channel's severity.
+- NO_ALARM is green. INVALID, an unconnected channel and a lost one (`NC`) are white.
+
+The table writes nothing, and a double-click runs nothing.
+
+### Clocks
+
+An `analog-clock` is a 12-hour clock face with hour, minute and second hands, as caQtDM's caClock does. `timeSource` says which time it shows:
+- `local` (the default): the browser clock, redrawn every 1000 ms, or every 200 ms with `fastUpdate`.
+- `receive`: the browser time at the moment each update of `pv` arrives, not the record's timestamp. It changes only when an update arrives.
+
+`baseColor` colours the clock, its face drawn darker, and `scaleColor` the hour and minute marks. With `alarmSensitive` the clock takes alarm colours instead: it is green at start in either mode, and in `receive` mode it then follows the severity of each update of `pv`. In `local` mode it stays green. A lost `pv` shows the whole-widget disconnected cue in either mode.
+
 ### Widget definitions
 
 Each file in `screen-ir/widgets/` defines one IR widget type:
 - **`id`** is the IR `type` value and must equal the filename.
 - **`version`** is a semver string. Bump the major version on an incompatible `propSchema` change and the minor version on a compatible one, such as a new optional prop.
 - **`description`** says what the widget is.
-- **`supportsPv`**, **`supportsRules`** and **`supportsChildren`** say whether the widget binds a PV through a top-level `pv-channel` prop, whether rules can target it, and whether its node can have `children`. `waveform-plot` binds PVs only inside its `curves`, `strip-chart` only inside its `traces`, and `tabs` only inside its `pageChannel`, so their `supportsPv` is false.
+- **`supportsPv`**, **`supportsRules`** and **`supportsChildren`** say whether the widget binds a PV through a top-level `pv-channel` prop, whether rules can target it, and whether its node can have `children`. `waveform-plot` binds PVs only inside its `curves`, `strip-chart` only inside its `traces`, `pv-table` only inside its `channels`, and `tabs` only inside its `pageChannel`, so their `supportsPv` is false.
 - **`propSchema`** is a JSON Schema (draft-07, `"$schema": "http://json-schema.org/draft-07/schema#"`) describing the node's `props`.
 
 **`format: "pv-channel"`** marks a string prop whose value is a PV address, such as `DEMO:A`, `ca://DEMO:A` or `pva://DEMO:A`, or a `formula://<name>` reference to a screen formula. A rule's `targetProperty` can't name a `pv-channel` prop.
@@ -376,7 +513,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 97/97 | |
+| `tools/check.py` (reference) | Level 2, 105/105 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

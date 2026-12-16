@@ -1,0 +1,46 @@
+{
+  "id": "analog-clock",
+  "version": "1.0.0",
+  "description": "A 12-hour analog clock face showing the browser's time, or the time each update of a channel arrives, as caQtDM's caClock does.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "The channel whose updates set the time with timeSource receive, and whose severity colours the face with alarmSensitive."
+      },
+      "timeSource": {
+        "type": "string",
+        "enum": [
+          "local",
+          "receive"
+        ],
+        "default": "local",
+        "description": "local: the browser clock, redrawn every second; receive: the browser time at the moment each update of pv arrives, not the record's timestamp."
+      },
+      "fastUpdate": {
+        "type": "boolean",
+        "default": false,
+        "description": "true: with timeSource local the clock is redrawn every 200 ms instead of every 1000 ms."
+      },
+      "baseColor": {
+        "type": "string",
+        "description": "The clock's colour when alarmSensitive is false; the face is drawn darker."
+      },
+      "scaleColor": {
+        "type": "string",
+        "description": "The hour and minute marks."
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "default": false,
+        "description": "true: the clock is drawn in alarm colours, green at start; with timeSource receive it then follows the severity of each update of pv. See the README."
+      }
+    }
+  }
+}

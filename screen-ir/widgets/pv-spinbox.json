@@ -1,6 +1,6 @@
 {
   "id": "pv-spinbox",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Numeric spinbox bound to a PV. Writes the value on change.",
   "supportsPv": true,
   "supportsRules": true,
@@ -73,6 +73,24 @@
         "type": "number",
         "title": "Font Size (px)"
       },
+      "fontWeight": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "bold"
+        ],
+        "default": "normal",
+        "title": "Font Weight"
+      },
+      "fontStyle": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "italic"
+        ],
+        "default": "normal",
+        "title": "Font Style"
+      },
       "foregroundColor": {
         "type": "string",
         "description": "The value's colour."
@@ -80,6 +98,40 @@
       "backgroundColor": {
         "type": "string",
         "description": "The field's colour."
+      },
+      "digitStepping": {
+        "type": "string",
+        "enum": [
+          "per-digit",
+          "selected-digit"
+        ],
+        "description": "Draws a digit wheel. per-digit: an up and a down button per digit; selected-digit: one pair of buttons stepping the selected digit. Absent: the spin box with increment. See the README."
+      },
+      "integerDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "With digitStepping: the digits before the point, fixed. Absent: sized from the channel."
+      },
+      "decimalDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "With digitStepping: the digits after the point, fixed. Absent: the channel's precision, at most maxChannelPrecision."
+      },
+      "maxChannelPrecision": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 18,
+        "default": 4,
+        "description": "With digitStepping and no decimalDigits: the most decimals the channel's precision gives."
+      },
+      "writeOn": {
+        "type": "string",
+        "enum": [
+          "step",
+          "apply"
+        ],
+        "default": "step",
+        "description": "With digitStepping: step writes each step; apply changes only the shown value, and the apply button writes it, with no screen-requested confirmation."
       }
     }
   }
