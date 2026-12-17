@@ -127,7 +127,7 @@ A `macros[]` entry declares a macro by `name`, with a `default` (required on a s
 
 A `formulas[]` entry may carry `initialValue`, a number or a string: the formula channel's value from the first frame until its first computed answer. It shows only while the formula has never answered in this screen instance, and only for a formula that resolves. An error or a missing value before the first answer keeps it on screen, with the error kept for the hover. Once the formula has answered, a lost input gives no current result, never `initialValue` again, even when the channel is closed and reopened (on a tab page, a hidden node, an embedded screen drawn again). `initialValue` isn't an answer for write safety and isn't a fallback. It seeds a formula channel only: a `loc://` channel's `init` is that channel's value and answers rules as any value does.
 
-`localChannels`, next to `formulas`, is a list of `loc://` addresses in the grammar `loc://<name>?type=<type>&init=<value>`. The viewer declares each one when the screen starts, so its initial value holds before, and whether or not, any widget naming it is drawn.
+`localChannels`, next to `formulas`, is a list of `loc://` addresses in the grammar `loc://<name>?type=<type>&init=<value>`, optionally followed by `&precision=<n>`, the display precision the channel reports (without it, the channel reports none of its own, as before). A converter writes `&precision=3` on a caQtDM soft channel, whose precision caQtDM fixes at 3. The viewer declares each one when the screen starts, so its initial value holds before, and whether or not, any widget naming it is drawn.
 
 ### Colour mode
 
@@ -410,6 +410,8 @@ An `image-view` whose image has several frames shows one of them:
 
 A single-frame image looks the same with either field.
 
+An `image-view` shows an image file. Live camera data, an image carried in an array channel, is a `live-image` (see [Live images](#live-images)).
+
 ### Content rotation
 
 `contentRotation` on an `image-view`, `rectangle`, `ellipse`, `polygon` or `line` turns the drawing clockwise by that many degrees (0 to 360, default 0), inside its box. The box doesn't move or change size, and the drawing is clipped to it:
@@ -463,6 +465,48 @@ Without `alarmSensitive` no cell is coloured. With it, the value **and** units c
 
 The table writes nothing, and a double-click runs nothing.
 
+### Waveform tables
+
+A `waveform-table` shows the elements of the one array channel `pv` in a grid of cells, as caQtDM's caWaveTable does. Element *i* is in the cell at `row * columns + col`, filled row by row from the top-left cell. `rows` and `columns` size the grid; `columns` 0 adapts the grid to the array's length, as caQtDM does. Its look:
+- `rowLabels` and `columnLabels` replace the numbered headers, one entry per row or column; a row or column without an entry keeps its number.
+- `alignment` (`left`, `center` or `right`) aligns the cell text, and `columnWidth` sets the width of every column in px.
+
+A cell's text:
+- `format` is `decimal`, `exponential`, `compact`, `hex` (written `0x…`), `octal` (written `O…`) or `string`. An array whose elements are all integers, on a channel whose precision is 0 or absent, is written with caQtDM's integer forms; any other array with its double forms, at the channel's precision, or at `precision` when `precisionFromPV` is false.
+- `string` shows a character array (a readback with `charArray: true`) as its characters. On any other array it writes each element as a number: an integer as `%d`, and a non-integer as a double.
+- A character element shows its value, 0 to 255.
+- A channel that never connects, or is lost, shows `NC` in every cell; connected with no data yet, every cell shows `????`. Either way the grid and its labels are drawn, under the whole-widget disconnected cue.
+
+With `alarmSensitive` the cells take the channel's alarm colour.
+
+`editable` absent, or false, makes the table read-only: no cell can be edited and nothing is pasted. With `editable` true, committing a cell's text writes the whole array with that one element replaced, and a paste writes the clipboard's comma-separated values, filled row by row from the first cell. Typed text is read in the table's base: `hex` in base 16, `octal` in base 8, any other format in base 10. A string or enum array is never edited. The table's context menu offers "Copy Data as CSV" always, and "Paste Data as CSV" only while the table can write. A converter carries a caWaveTable that caQtDM would not write to as a table without `editable`, with its reason in `writesBlockedReason`.
+
+### Live images
+
+A `live-image` draws the image held in the array channel `pv`, as caQtDM's caCamera does, or, in scan mode, builds it a row at a time, as caQtDM's caScan2D does.
+
+As a camera, `pv` carries the whole frame, `widthChannel` and `heightChannel` its size; nothing is drawn until both are above 0.
+- `encoding` says how the samples are laid out: `mono`, `mono8`, the packed `mono10p`, `mono12p` and `mono10packed`, `rgb1` to `rgb3`, the eight `bayer-*` patterns, `rgb8`, `bgr8`, `rgba8`, `bgra8` and `yuv444`, `yuv422`, `yuv411`, `yuv421`. A `yuv421` frame isn't decoded: the box shows caQtDM's "specified format not supported" panel. `packing` (`none`, `msb12`, `lsb12`, `reversed`) says how 12-bit samples are packed.
+- `colorMap` (`as-is`, `grey`, `wavelength`, `hot`, `heat`, `jet` or `custom`) colours the intensities; `custom` uses `customColors`, blended between them or, with `discreteCustomColors`, in steps.
+- `levels` `auto` scales the colours between the frame's minimum and maximum; `fixed` between `minLevel` and `maxLevel`, or the values of `minLevelChannel` and `maxLevelChannel` when they are set. A lost level channel falls back to auto.
+- `fit` scales the frame to the box. `simpleView` false adds zoom and the x, y and intensity readout of the pointer.
+
+A region of interest (ROI):
+- `roiReadChannels` (`pv-channel` items, macro-expanded) give a region drawn over the image as `roiReadType` and `roiReadMarker` say. A read region is hidden while its x or y is at most 0.
+- `roiWriteChannels` and `roiWriteType` make a mouse drag write the region dragged. Only a camera with `simpleView` false writes. `roiWriteType` `corners`, `upper-left-lower-right` and `center-size` each write four channels, in image coordinates, as one write that every channel takes or none does: nothing is written while any of them is lost or not writable, or when the confirm is declined. `none` or `point`, a blank entry, or a channel count other than the type's writes nothing. The region written stays drawn with `roiWriteMarker` until the next drag. A converter writes `roiWriteType` only on a caCamera whose setup caQtDM writes, and records why on one it doesn't.
+
+In scan mode (`rowChannel` set), each update of `pv` is one row, placed at the row index `rowChannel` gives; a row already filled stays until the image is cleared. `newScanChannel` going to 0 clears the image for a new scan. The image is scaled between its own minimum and maximum before the levels and colour map are applied. A drag on a scan writes nothing.
+
+### Waterfall plots
+
+A `waterfall-plot` draws each update of the array channel `pv` as one row of coloured cells, as caQtDM's caWaterfallPlot does. Rows fill from the top, and the last `rows` are kept, oldest first. `count`, or the value of `countChannel` when it is set, says how many elements of each array are drawn (0: the array's length); nothing is drawn before the count is known.
+- `updateMode` `monitor` adds a row for every update. `period` adds the latest array once every `periodMs` ms (at least 100), and adds it again when nothing new came.
+- `colorMap`, `customColors` and `discreteCustomColors` colour the intensities as on a `live-image`, with a colour bar titled "Intensity".
+- The intensity range is `intensityMin` to `intensityMax`; `intensityFromPV` (`none`, `min`, `max` or `both`) takes that end, or both ends, from the channel's limits instead.
+- `title`, `xTitle` and `yTitle` title the plot and its axes; `showGrid`, `showXAxis` and `showYAxis` draw the grid and the axes.
+
+A prop left out takes caQtDM's default: `updateMode` `period`, `periodMs` 200, `rows` 200, `count` 0, `colorMap` `wavelength`, `intensityMin` 0, `intensityMax` 1000, `intensityFromPV` `both`, the titles empty, `showXAxis` and `showYAxis` true, and the grid as caQtDM draws it at start.
+
 ### Clocks
 
 An `analog-clock` is a 12-hour clock face with hour, minute and second hands, as caQtDM's caClock does. `timeSource` says which time it shows:
@@ -513,7 +557,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 105/105 | |
+| `tools/check.py` (reference) | Level 2, 106/106 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

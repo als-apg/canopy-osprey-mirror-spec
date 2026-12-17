@@ -1,0 +1,70 @@
+{
+  "id": "waveform-table",
+  "version": "1.0.0",
+  "description": "The elements of one array channel in a grid of cells, as caQtDM's caWaveTable shows them; read-only unless editable is true.",
+  "supportsPv": true,
+  "supportsRules": true,
+  "supportsChildren": false,
+  "propSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "pv": {
+        "type": "string",
+        "format": "pv-channel",
+        "description": "The array channel shown. Element i is drawn in the cell at row * columns + col. See the README."
+      },
+      "rows": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Number of rows of the grid."
+      },
+      "columns": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Number of columns of the grid; 0 adapts to the array, as caQtDM does."
+      },
+      "format": {
+        "type": "string",
+        "enum": ["decimal", "exponential", "compact", "hex", "octal", "string"],
+        "description": "How each element is written, and the base typed text is read in. See the README."
+      },
+      "precision": {
+        "type": "integer",
+        "description": "Digits after the decimal point of a double element when precisionFromPV is false."
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "description": "true: double elements take the channel's precision; false: precision."
+      },
+      "alarmSensitive": {
+        "type": "boolean",
+        "description": "true: the cells take the channel's alarm colour."
+      },
+      "rowLabels": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Row header texts, the i-th entry for row i. A row without an entry keeps its number."
+      },
+      "columnLabels": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Column header texts, the i-th entry for column i. A column without an entry keeps its number."
+      },
+      "alignment": {
+        "type": "string",
+        "enum": ["left", "center", "right"],
+        "description": "Horizontal alignment of the cell text."
+      },
+      "columnWidth": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Width in px of every column."
+      },
+      "editable": {
+        "type": "boolean",
+        "description": "true: a cell can be edited and the table pasted into, writing the element to pv. Absent or false: the table is read-only. See the README."
+      }
+    }
+  }
+}
