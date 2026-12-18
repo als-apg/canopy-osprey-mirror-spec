@@ -6,9 +6,13 @@
    its filename equals its id, and its propSchema is a valid draft-07 schema.
 3. Every conformance case is well formed and produces its expected outcome
    under the reference validator below.
+4. Every node of every valid conformance case satisfies its widget's
+   propSchema, checked as plain draft-07 with nothing special-cased, which is
+   what a consumer that enforces prop schemas runs. A node whose type has no
+   widget definition is not checked (the screen schema leaves `type` open).
    screen-ir/color-scheme.schema.json is checked as a schema on its own; it
    has no conformance cases yet.
-4. Every semantic rule id in conformance/case.schema.json is documented in the
+5. Every semantic rule id in conformance/case.schema.json is documented in the
    README's rules table.
 
 The reference validator exists to keep the fixtures honest. It is not an SDK:
@@ -171,7 +175,23 @@ def check_rule_ids(case_schema: Any, problems: list[str]) -> None:
             )
 
 
-def check_widgets(definition_schema: Any, problems: list[str]) -> int:
+def prop_errors(node: Any, prop_validators: dict[str, Any], path: str = "/root") -> list[str]:
+    """Each place a node's props, or a descendant's, break its widget's propSchema, as '<pointer>: <message>'."""
+    found: list[str] = []
+    if not isinstance(node, dict):
+        return found
+    validator = prop_validators.get(node.get("type"))
+    props = node.get("props")
+    if validator is not None and isinstance(props, dict):
+        for e in sorted(validator.iter_errors(props), key=lambda e: list(map(str, e.absolute_path))):
+            found.append(f"{path}/props{pointer(e.absolute_path)}: {e.message}")
+    for c, child in enumerate(node.get("children", []) or []):
+        found.extend(prop_errors(child, prop_validators, f"{path}/children/{c}"))
+    return found
+
+
+def check_widgets(definition_schema: Any, problems: list[str], prop_validators: dict[str, Any]) -> int:
+    """Check every widget definition; fill `prop_validators` with one validator per usable propSchema, by id."""
     meta = Draft202012Validator(definition_schema)
     files = sorted(WIDGETS.glob("*.json"))
     for path in files:
@@ -198,10 +218,14 @@ def check_widgets(definition_schema: Any, problems: list[str]) -> int:
             cls.check_schema(prop_schema)
         except Exception as e:  # noqa: BLE001
             problems.append(f"{rel}/propSchema: not a valid {prop_schema['$schema']} schema: {e}")
+            continue
+        prop_validators[path.stem] = cls(prop_schema)
     return len(files)
 
 
-def check_cases(case_schema: Any, ir_schema: Any, problems: list[str]) -> int:
+def check_cases(
+    case_schema: Any, ir_schema: Any, prop_validators: dict[str, Any], problems: list[str]
+) -> int:
     case_meta = Draft202012Validator(case_schema)
     ir = Draft202012Validator(ir_schema)
     known_rules = set(rule_ids(case_schema))
@@ -228,6 +252,8 @@ def check_cases(case_schema: Any, ir_schema: Any, problems: list[str]) -> int:
         for expected in case.get("errors", []):
             if expected not in actual:
                 problems.append(f"{rel}: expected error {expected} not among {actual}")
+        if case["valid"]:
+            problems.extend(f"{rel}: {p}" for p in prop_errors(case["screen"].get("root"), prop_validators))
     return len(files)
 
 
@@ -239,8 +265,9 @@ def main() -> int:
     schemas = check_schemas((IR_SCHEMA, WIDGET_DEFINITION_SCHEMA, CASE_SCHEMA), problems)
     if schemas is not None:
         check_rule_ids(schemas[CASE_SCHEMA], problems)
-        widgets = check_widgets(schemas[WIDGET_DEFINITION_SCHEMA], problems)
-        cases = check_cases(schemas[CASE_SCHEMA], schemas[IR_SCHEMA], problems)
+        prop_validators: dict[str, Any] = {}
+        widgets = check_widgets(schemas[WIDGET_DEFINITION_SCHEMA], problems, prop_validators)
+        cases = check_cases(schemas[CASE_SCHEMA], schemas[IR_SCHEMA], prop_validators, problems)
     for p in problems:
         print(f"FAIL {p}")
     print(f"{widgets} widget definitions, {cases} conformance cases, {len(problems)} problems")

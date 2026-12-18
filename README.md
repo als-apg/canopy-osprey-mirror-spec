@@ -536,11 +536,12 @@ Each file in `screen-ir/widgets/` defines one IR widget type:
 
 **The list of IR widget types is the set of files in this directory.** No separate list is kept, so there's nothing to fall out of sync. `absolute-canvas` is the document root, and `unknown-widget` is the converter's placeholder for source classes it has no definition for. Both are real types and have files here.
 
-**The prop schemas describe props but aren't enforced yet.** They're carried over from the Beaver registry, and some of their constraints would reject real screens:
-- `"type": "number"` rejects macro values like `"$(PREC)"`;
-- several `required` lists don't match what the builder writes.
+**The prop schemas are enforced.** A node's `props` must satisfy its type's `propSchema`, checked as plain draft-07 with nothing special-cased. `tools/check.py` checks every node of every valid conformance case that way. The schemas are written so that every screen a converter writes passes:
+- every colour prop, nested ones included (`curves[].color`, `states[].color`), takes a colour string or a ColorRole;
+- every number or integer prop, nested ones included, also takes a macro string, which a viewer expands before use;
+- a `required` list names only keys every converter writes for that type.
 
-Conformance doesn't test props against them yet; see [Known gaps](#known-gaps).
+The schemas are open: a prop they don't name is allowed. A type with no file here isn't checked.
 
 ## Conformance
 
@@ -565,7 +566,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 112/112 | |
+| `tools/check.py` (reference) | Level 2, 112/112 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
@@ -592,10 +593,12 @@ Don't edit copied files in an SDK. Change the spec here first. Keep a copy of [L
 ## Known gaps
 
 - **`pv-toggle` has no definition.** Both the screen builder and the runtime accept it.
-- **Don't validate props against the prop schemas yet, in CI or anywhere else.** In particular, don't enforce their `required` lists. Some don't match real screens: `text-label` requires `text`, but the builder also imports text labels that only have `label`. Enforcing them first needs:
-  - a rule that number props also accept macro strings;
-  - `required` lists reconciled against what the converter and the builder actually write;
-  - consistent key naming. `pv-slider` uses `min`/`max` while `pv-spinbox` uses `minValue`/`maxValue`.
+- **Prop schemas check what is declared, nothing more.** This release enforces each `propSchema` as plain draft-07 (see [Widget definitions](#widget-definitions)), and every screen the caQtDM, PyDM, Phoebus and EDM converters write passes. They don't check:
+  - props a schema doesn't name, since the schemas are open, or any prop of a type with no definition (`pv-toggle`);
+  - macro strings in string, enum or boolean props, which pass or fail as the text they are before expansion;
+  - consistent key naming: `pv-slider` uses `min`/`max` while `pv-spinbox` uses `minValue`/`maxValue`.
+  They do reject a screen-builder text label with only `label`, because `text-label` requires `text`.
+  Conformance cases are all valid for their props: the SDK validators run them with no prop layer, so there are no invalid-prop cases.
 - **The root type and `supportsChildren` aren't enforced.** `absolute-canvas` belongs at the root and nowhere else, and only types with `supportsChildren: true` should have `children`, but no semantic rule checks either yet. A document with a `pv-label` root, or a `pv-led` with children, passes validation.
 - **Implementation results below the reference row are against the 22 cases of v0.1.0.**
 - **Mixed drafts.** The prop schemas are draft-07 and the document schema is 2020-12.
