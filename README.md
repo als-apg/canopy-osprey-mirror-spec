@@ -168,6 +168,8 @@ Text that doesn't fit the box is cut at the box.
 
 `fitText` on a `pv-label`, `pv-text-input` or `pv-radio-group` fits the text to its box: it starts at `fontSize` and shrinks until it fits the box's width and height, on a `pv-radio-group` each button's label to its own button. A label the channel supplies is fitted again when it changes. Absent or `false`, the text is drawn at its size and cut.
 
+`runs` on a `text-label` is rich text: a list of `{ "text": ..., "bold": ..., "italic": ..., "underline": ..., "color": ..., "fontSize": ... }`, drawn one after another in place of `text`. A run's absent field takes the widget's own (`fontWeight`, `fontStyle`, no underline, `foregroundColor`, `fontSize`). A newline in a run's `text` breaks the line. `text` stays required and holds the runs' plain text, for a viewer that doesn't draw runs.
+
 ### Number formats
 
 `pv-label`, `pv-text-input`, `pv-spinbox`, `pv-meter` (its value text) and `pv-tank` (its scale labels) write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
@@ -517,6 +519,10 @@ A `pv-multi-state-led` is an LED whose colour and label come from the state its 
 
 `square` draws a square LED, otherwise round, outlined in `lineColor`; the label is drawn in `foregroundColor` and the widget's font. `gradient` `true` shades the LED with a highlight, as caQtDM's caLed with gradientEnabled; absent, it is drawn as without it.
 
+### Button icons
+
+`icon` on a `regular-button` draws an image on the button, a file resolved as an `image-view`'s `src` is. A `regular-button` doesn't need a `label`: without one it draws no text.
+
 ### Widgets without a channel
 
 `pv` is optional on `pv-enum-combobox`, `pv-checkbox`, `pv-radio-group`, `pv-text-input`, `pv-spinbox`, `pv-byte-led`, `pv-tank` and `pv-meter`, as on `pv-button`. A converter writes them without one when the source widget names no channel. Such a widget is drawn as when it has never connected, and it writes nothing. A `pv-multi-state-led` needs no `pv` either; without one it is drawn as [Multi-state LEDs](#multi-state-leds) says. An `image-view` without `src` draws an empty frame.
@@ -567,6 +573,8 @@ A cell's text:
 With `alarmSensitive` the cells take the channel's alarm colour.
 
 `editable` absent, or false, makes the table read-only: no cell can be edited and nothing is pasted. With `editable` true, committing a cell's text writes the whole array with that one element replaced, and a paste writes the clipboard's comma-separated values, filled row by row from the first cell. Typed text is read in the table's base: `hex` in base 16, `octal` in base 8, any other format in base 10. A string or enum array is never edited. The table's context menu offers "Copy Data as CSV" always, and "Paste Data as CSV" only while the table can write. A converter carries a caWaveTable that caQtDM would not write to as a table without `editable`, with its reason in `writesBlockedReason`.
+
+`elementChannels` (a list, at least one entry, of `pv-channel` strings or `null`) makes the viewer compose the table's array as caQtDM's vector caCalc does. Element i is the current value of `elementChannels[i]` as a number: an enum channel's state index, a boolean as 0 or 1. It is NaN, shown `nan`, while that channel has not reported, has lost its connection or has no number (text, an array, empty), and always for a `null` entry. The array has one element per entry. Until the first member reports, the table shows no value. `pv` then names the composed array, caQtDM's soft variable, and is not subscribed. The array has no alarm severity or precision of its own, and the table writes nothing.
 
 ### Live images
 
@@ -645,7 +653,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 135/135 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 138/138 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

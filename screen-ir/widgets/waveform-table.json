@@ -14,6 +14,18 @@
         "format": "pv-channel",
         "description": "The array channel shown. Element i is drawn in the cell at row * columns + col. See the README."
       },
+      "elementChannels": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "pv-channel"
+        },
+        "description": "The viewer composes the array from these channels, element i from entry i, as caQtDM's vector caCalc. null is an empty entry. See the README."
+      },
       "rows": {
         "description": "Number of rows of the grid.",
         "anyOf": [
