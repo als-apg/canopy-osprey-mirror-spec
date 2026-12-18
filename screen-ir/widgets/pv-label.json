@@ -170,6 +170,10 @@
         "default": "normal",
         "title": "Font Style"
       },
+      "fitText": {
+        "type": "boolean",
+        "description": "The text starts at fontSize and shrinks until it fits the box. See the README."
+      },
       "fontFace": {
         "type": "string",
         "enum": [

@@ -75,6 +75,10 @@
         "default": "proportional",
         "description": "The kind of face the viewer picks: proportional or fixed-width. A screen names no font family; see the README."
       },
+      "fitText": {
+        "type": "boolean",
+        "description": "The text starts at fontSize and shrinks until it fits the box. See the README."
+      },
       "format": {
         "type": "string",
         "enum": [

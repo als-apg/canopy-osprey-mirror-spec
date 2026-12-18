@@ -55,6 +55,10 @@
         "default": "normal",
         "title": "Font Style"
       },
+      "fitText": {
+        "type": "boolean",
+        "description": "Each button's label starts at fontSize and shrinks until it fits its button. See the README."
+      },
       "variant": {
         "type": "string",
         "enum": [
@@ -139,6 +143,37 @@
       },
       "backgroundColor": {
         "description": "The face of the buttons that are not selected, or the box behind the radio buttons.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "buttonBorderColor": {
+        "description": "Each button's border, in place of the viewer's fixed button border.",
         "anyOf": [
           {
             "type": "string"

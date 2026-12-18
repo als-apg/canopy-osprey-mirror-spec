@@ -166,6 +166,8 @@ A screen doesn't name a font family. The viewer picks the face.
 
 Text that doesn't fit the box is cut at the box.
 
+`fitText` on a `pv-label`, `pv-text-input` or `pv-radio-group` fits the text to its box: it starts at `fontSize` and shrinks until it fits the box's width and height, on a `pv-radio-group` each button's label to its own button. A label the channel supplies is fitted again when it changes. Absent or `false`, the text is drawn at its size and cut.
+
 ### Number formats
 
 `pv-label`, `pv-text-input`, `pv-spinbox`, `pv-meter` (its value text) and `pv-tank` (its scale labels) write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
@@ -322,6 +324,8 @@ Both:
 - **W-25** A click or Space on a checked box writes `offValue`, and the box becomes unchecked.
 - **W-26** The values are trimmed, and read at the write by channel kind. A scalar channel gets a number, or integer text, as that number, and nothing for any other text. An enum or a string channel gets the value as a string, integer text included; the control system matches a state label, then a number. At each readback update, on a scalar channel the box is checked when the readback equals `onValue` as a number, unchecked when it equals `offValue`, else partly checked; on an enum channel the same against the readback's state label; on a string channel it is always partly checked.
 - **W-50** The label has no mnemonic: no Alt key combination writes.
+
+A `pv-radio-group`'s `buttonBorderColor` draws each button's border, in place of the viewer's own fixed button border.
 
 ### Slider steps
 
@@ -594,7 +598,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 120/120 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 122/122 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
