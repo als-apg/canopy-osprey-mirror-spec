@@ -434,6 +434,10 @@ The chart's colours:
 - `surroundColor` fills the band around the plot area, behind the axes and the title. Without it, the band is drawn in `backgroundColor` too.
 - `foregroundColor` is the axes and their labels, and an axis's `color` overrides it for that axis.
 
+### Widgets without a channel
+
+`pv` is optional on `pv-enum-combobox`, `pv-checkbox`, `pv-radio-group`, `pv-text-input`, `pv-spinbox`, `pv-byte-led`, `pv-tank` and `pv-meter`, as on `pv-button`. A converter writes them without one when the source widget names no channel. Such a widget is drawn as when it has never connected, and it writes nothing. An `image-view` without `src` draws an empty frame.
+
 ### Macro choosers
 
 A `macro-chooser` chooses the value of one of the screen's macros, as caQtDM's caMacroControl does, and as a line edit wired to caReplaceMacro does with `entry` `typed`. Its props:
@@ -557,7 +561,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 110/110 | |
+| `tools/check.py` (reference) | Level 2, 111/111 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
