@@ -334,6 +334,10 @@
         ],
         "description": "short prints 1.23E3; printf prints 1.23e+03 as C printf and caQtDM do. See the README."
       },
+      "gaugeFormat": {
+        "type": "string",
+        "description": "caQtDM's gauge template, for the scale labels (and on pv-meter the value text), printed as caQtDM's reference build prints it. Absent, the gauge prints as without it; formatTemplate keeps its meaning. See the README."
+      },
       "alarmSensitive": {
         "type": "boolean",
         "default": false,
@@ -501,6 +505,64 @@
             }
           }
         ]
+      },
+      "scaleDivisions": {
+        "description": "Major steps of the scale: scaleDivisions + 1 major ticks. Absent, the viewer picks the ticks.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "scaleMinorDivisions": {
+        "description": "Minor steps in each major step.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "showReferenceMarker": {
+        "type": "boolean",
+        "description": "Draws a marker at reference."
+      },
+      "reference": {
+        "description": "The value showReferenceMarker marks.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "faceFill": {
+        "type": "string",
+        "enum": [
+          "sweep",
+          "circle"
+        ],
+        "description": "sweep: the face fills the arc's sector; circle: the whole dial circle. Absent, the face is drawn as without it."
+      },
+      "scalePlacement": {
+        "type": "string",
+        "enum": [
+          "inside",
+          "outside"
+        ],
+        "description": "outside: the ticks and labels sit outside a smaller ring, as caQtDM's caCircularGauge externalScale. Absent, the scale is drawn as without it."
       }
     }
   }

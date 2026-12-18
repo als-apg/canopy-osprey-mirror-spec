@@ -129,6 +129,37 @@
           }
         ]
       },
+      "barOutlineColor": {
+        "description": "A 1 px outline round the bar.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
       "foregroundColor": {
         "description": "The scale and its labels.",
         "anyOf": [
@@ -275,6 +306,10 @@
           "printf"
         ],
         "description": "short prints 1.23E3; printf prints 1.23e+03 as C printf and caQtDM do. See the README."
+      },
+      "gaugeFormat": {
+        "type": "string",
+        "description": "caQtDM's gauge template, for the scale labels (and on pv-meter the value text), printed as caQtDM's reference build prints it. Absent, the gauge prints as without it; formatTemplate keeps its meaning. See the README."
       },
       "alarmSensitive": {
         "type": "boolean",
@@ -467,6 +502,53 @@
         "anyOf": [
           {
             "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "scaleDivisions": {
+        "description": "Major steps of the scale: scaleDivisions + 1 major ticks. Absent, the viewer picks the ticks.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "scaleMinorDivisions": {
+        "description": "Minor steps in each major step.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
+      },
+      "showReferenceMarker": {
+        "type": "boolean",
+        "description": "Draws a marker at reference."
+      },
+      "showValue": {
+        "type": "boolean",
+        "description": "Writes the value on the bar, as caQtDM's caThermo scaleValueEnabled. See the README."
+      },
+      "peakDecayTime": {
+        "description": "A vertical bar draws a peak line that falls back toward the value; the time, in seconds, the line takes to fall a tenth of the range, less 10%. See the README.",
+        "anyOf": [
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
           },
           {
             "type": "string",

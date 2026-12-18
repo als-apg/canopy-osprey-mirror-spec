@@ -188,6 +188,13 @@ They also take `exponentForm`, the form of an exponent:
 
 No `format` value changes meaning: a screen without `formatTemplate` and `exponentForm` writes its numbers as before.
 
+`pv-tank` (its scale labels) and `pv-meter` (its value text and scale labels) also take `gaugeFormat`, caQtDM's gauge template, printed as caQtDM's reference build (Qt 6) prints a caLinearGauge, caCircularGauge, caThermo or caMeter `valueFormat`. When it is present it overrides `format`, `precision`, `formatTemplate` and `exponentForm` for those texts:
+- A template with one conversion is applied as C's `printf` applies it, with the value as a double: `%.1f` writes `12.3`, `%e` and `%g` as `printf` writes them.
+- A template that contains `eng` is printed as that reference build prints it: the conversion before `eng` is applied and `ng` follows as text, so for 12345.6 `%.2eng` writes `1.23e+04ng`; a negative value takes one more `-` in front, `--1.23e-03ng` for −0.00123.
+- A template with no conversion writes its own text for every value.
+
+A template with more than one conversion, or an integer conversion (caQtDM passes a double), has no defined output: a viewer writes as without `gaugeFormat`. `formatTemplate` keeps its meaning above on every widget.
+
 ### Bit labels
 
 A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation` is `vertical`. Each LED has an equal cell: the widget's width divided by `numBits` in a row, its height in a column. The LED of the bit at `shift` comes first (left or top); with `bigEndian` the highest bit comes first. A `square` LED fills its cell. A round LED is a circle at the cell's top-left corner whose diameter is the cell's width in a row and its height in a column, but never more than the cell's other side.
@@ -375,6 +382,14 @@ The bar fills from the bottom (`orientation` `vertical`, the default) or from th
 
 `scaleVisible` (default true) draws a scale beside the bar, and `oppositeScaleVisible` (default false) another on the opposite side, in `foregroundColor` and the widget's font; `logScale` makes the scale and the fill logarithmic. The scale labels are written with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)), or with `formatTemplate` and `exponentForm`, which override them. `backgroundColor` fills the box.
 
+`scaleDivisions` (an integer, at least 1) cuts the scale into that many major steps, `scaleDivisions + 1` labelled ticks, and `scaleMinorDivisions` (at least 1) each major step into that many minor steps. Absent, the viewer picks the ticks. `gaugeFormat` writes the scale labels (see [Number formats](#number-formats)).
+
+`barOutlineColor` draws a 1 px outline round the bar. `showReferenceMarker` `true` draws a marker across the bar at `reference`.
+
+`showValue` `true` writes the channel's value on the bar, in `foregroundColor` and the widget's font, as caQtDM's caThermo does with scaleValueEnabled.
+
+`peakDecayTime` (seconds, above 0) on a vertical bar draws a peak line, as caQtDM's caThermo with decayOption: when the value falls, a line 2 px high stays at the value it fell from, then falls toward the value by a tenth of the range every 0.9 × `peakDecayTime` seconds, and is gone once it reaches the value. It is drawn in `foregroundColor`, lightened. A horizontal bar ignores it.
+
 ### Alarm zones
 
 `zones` on a `pv-tank` colours its bar by alarm zone, and on a `pv-meter` its scale. From the low end, the five zones are alarm, warning, normal, warning and alarm:
@@ -408,6 +423,14 @@ Its colours:
 `alarmSensitive` (default false) draws the face in the channel's alarm severity colour (normal, minor, major or invalid), and white while the channel is disconnected, with the surround in that colour darkened 150%. The needle keeps `needleColor`.
 
 The value text is written with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)), or with `formatTemplate` and `exponentForm`, which override them.
+
+`scaleDivisions` (an integer, at least 1) is the number of major steps of the scale, and `scaleMinorDivisions` (at least 1) the minor steps in each. Absent, the viewer picks them. `gaugeFormat` writes the value text and the scale labels (see [Number formats](#number-formats)).
+
+`showReferenceMarker` `true` marks `reference` (a number) on the scale.
+
+`faceFill` says what part of the dial `faceColor` fills: `sweep`, the sector the arc spans, as caQtDM's caCircularGauge, or `circle`, the whole dial circle, as caQtDM's caMeter. Absent, the face is drawn as without it.
+
+`scalePlacement` `outside` draws the ticks outward from a smaller ring and the labels outside them, in a smaller font, as caQtDM's caCircularGauge with externalScale; `inside`, or absent, keeps the scale as without it.
 
 ### Image frames
 
@@ -598,7 +621,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 122/122 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 130/130 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
