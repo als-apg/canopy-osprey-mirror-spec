@@ -465,6 +465,17 @@ The chart's colours:
 - `surroundColor` fills the band around the plot area, behind the axes and the title. Without it, the band is drawn in `backgroundColor` too.
 - `foregroundColor` is the axes and their labels, and an axis's `color` overrides it for that axis.
 
+`gridColor` draws the grid lines dashed in that colour. Without it, the grid takes the axes' colour as before. `xTitle` titles the time axis. A trace's `traceType` `fill` fills between the trace and 0 in the trace's colour, as on an `xy-plot`. `showXAxis` `false` hides the time axis, its labels and its title (default `true`).
+
+`timeAxis` says how the time axis is labelled:
+- `clock`: clock-time labels, with ticks on round date intervals that move as time passes; `xTicks` is the hint for how many.
+- `clockFixed`: clock-time labels, with the axis cut into exactly `xTicks` equal steps.
+- `elapsed`: plain numbers from −`timeRange` to 0, counted in `elapsedUnit` (`millisecond`, `second` or `minute`); `timeRange` stays in seconds.
+
+With neither `timeAxis` nor `xTicks`, the time axis is drawn as without them.
+
+An axis's `minSource` and `maxSource` (`channel` or `stated`) say, for each end, where the axis's range comes from when its `autoscale` is false. A `channel` end is the display limit of the axis's channel, the `pv` of the first trace whose `axis` is that axis; a `stated` end, or an absent one, is `minimum` or `maximum`. When the resulting minimum equals the resulting maximum, stated ends included, the axis spans 0 to 10, as caQtDM does. The ends apply only on an axis that carries `minSource` or `maxSource`; an axis with neither is drawn as without them, and an axis no trace uses ignores both. Until the channel connects, a `channel` end is the stated value.
+
 ### XY plots
 
 An `xy-plot` plots each of its `curves`, a Y channel against an X channel, or against the sample index when `x_channel` is absent or `null`. A curve is open: a converter may pass a PyDM curve's own keys through (`barWidth`, thresholds, `redraw_mode`, `buffer_size`), and a viewer ignores the ones it doesn't use. A curve with only an X channel is legal. The keys a viewer reads:
@@ -621,7 +632,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 130/130 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 133/133 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

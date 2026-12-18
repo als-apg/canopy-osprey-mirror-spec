@@ -12,6 +12,10 @@
       "title": {
         "type": "string"
       },
+      "xTitle": {
+        "type": "string",
+        "description": "The time axis's title."
+      },
       "timeRange": {
         "description": "The window shown, in seconds, ending now.",
         "anyOf": [
@@ -25,6 +29,37 @@
           }
         ],
         "default": 60
+      },
+      "timeAxis": {
+        "type": "string",
+        "enum": [
+          "clock",
+          "clockFixed",
+          "elapsed"
+        ],
+        "description": "How the time axis is labelled and ticked. See the README."
+      },
+      "elapsedUnit": {
+        "type": "string",
+        "enum": [
+          "millisecond",
+          "second",
+          "minute"
+        ],
+        "description": "With timeAxis elapsed: the unit its labels count in."
+      },
+      "xTicks": {
+        "description": "Steps of the time axis. See the README.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "traces": {
         "type": "array",
@@ -61,7 +96,8 @@
               "enum": [
                 "line",
                 "step",
-                "none"
+                "none",
+                "fill"
               ],
               "default": "line",
               "description": "step holds each value until the next; none draws the samples without a line between them."
@@ -196,6 +232,22 @@
                   }
                 }
               ]
+            },
+            "minSource": {
+              "type": "string",
+              "enum": [
+                "channel",
+                "stated"
+              ],
+              "description": "Where the axis's low end comes from. See the README."
+            },
+            "maxSource": {
+              "type": "string",
+              "enum": [
+                "channel",
+                "stated"
+              ],
+              "description": "Where the axis's high end comes from. See the README."
             }
           }
         },
@@ -209,6 +261,11 @@
         "type": "boolean",
         "default": false,
         "description": "Draws grid lines on the time axis and every value axis."
+      },
+      "showXAxis": {
+        "type": "boolean",
+        "default": true,
+        "description": "false hides the time axis, its labels and its title."
       },
       "foregroundColor": {
         "description": "The axes and their labels, except an axis with its own color.",
@@ -274,6 +331,37 @@
       },
       "surroundColor": {
         "description": "The band around the plot area, behind the axes and title. Absent: the band is drawn as without it.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "gridColor": {
+        "description": "The grid lines. Absent, they are drawn as without it.",
         "anyOf": [
           {
             "type": "string"
