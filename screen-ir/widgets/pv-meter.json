@@ -361,7 +361,7 @@
           "stated",
           "none"
         ],
-        "description": "Where the zone limits come from: the channel's alarm limits, zoneLimits, or none (the whole range is normal)."
+        "description": "Where the zone limits come from: the channel's alarm limits, zoneLimits, or none (the whole range is normal). Absent means channel."
       },
       "zoneLimits": {
         "type": "object",

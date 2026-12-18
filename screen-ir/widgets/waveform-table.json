@@ -108,7 +108,7 @@
         "description": "Horizontal alignment of the cell text."
       },
       "columnWidth": {
-        "description": "Width in px of every column.",
+        "description": "caWaveTable's columnSize: the default width of a column in px, 80 when absent. The columns share the table's width equally, so it does not change the drawn width; see the README.",
         "anyOf": [
           {
             "type": "number",

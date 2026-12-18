@@ -217,7 +217,7 @@ A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation`
 ### Group frames
 
 A `group-box` or `group` with a `backgroundColor` fills its box with it. A `group-box`'s title is drawn in its `foregroundColor` and font, and its frame in `lineColor`, or in `foregroundColor` when there is no `lineColor`:
-- `titleStyle` `frame` (the default): the frame runs half the title's height inside the box, and the title sits on its top line, starting one title height from the left.
+- `titleStyle` `frame` (the default): the frame's top line runs half the title's height below the box's top edge, and the title sits on that line, starting one title height from the left. The frame's left, right and bottom lines are at the box's edges.
 - `titleStyle` `bar`: the frame is at the box's edge, and the title is drawn in a bar across its top, filled with `lineColor`.
 
 An untitled `group-box`, or a `group`, with a `lineColor` draws a frame at the box's edge.
@@ -416,7 +416,7 @@ The bar fills from the bottom (`orientation` `vertical`, the default) or from th
 The zones are drawn in `normalZoneColor`, `warningZoneColor` and `alarmZoneColor`, or in the viewer's alarm palette where a colour is absent.
 
 `zoneLimitsFrom` says where the four zone limits come from:
-- `channel`: the channel's alarm limits. The alarm pair (low alarm, high alarm) bounds the alarm zones, and the warning pair the warning zones.
+- `channel` (the default): the channel's alarm limits. The alarm pair (low alarm, high alarm) bounds the alarm zones, and the warning pair the warning zones.
 - `stated`: `zoneLimits`, `{ "lowAlarm": ..., "lowWarning": ..., "highWarning": ..., "highAlarm": ... }`.
 - `none`: the whole range is normal.
 
@@ -562,7 +562,8 @@ The table writes nothing, and a double-click runs nothing.
 
 A `waveform-table` shows the elements of the one array channel `pv` in a grid of cells, as caQtDM's caWaveTable does. Element *i* is in the cell at `row * columns + col`, filled row by row from the top-left cell. `rows` and `columns` size the grid; `columns` 0 adapts the grid to the array's length, as caQtDM does. Its look:
 - `rowLabels` and `columnLabels` replace the numbered headers, one entry per row or column; a row or column without an entry keeps its number.
-- `alignment` (`left`, `center` or `right`) aligns the cell text, and `columnWidth` sets the width of every column in px.
+- `alignment` (`left`, `center` or `right`) aligns the cell text.
+- The columns share the table's width equally, as caQtDM's do. `columnWidth` is caWaveTable's `columnSize`, the default width of a column in px (80 when absent); caQtDM stretches the columns to fill the table, so it does not change the width they are drawn at.
 
 A cell's text:
 - `format` is `decimal`, `exponential`, `compact`, `hex` (written `0x…`), `octal` (written `O…`) or `string`. An array whose elements are all integers, on a channel whose precision is 0 or absent, is written with caQtDM's integer forms; any other array with its double forms, at the channel's precision, or at `precision` when `precisionFromPV` is false.
