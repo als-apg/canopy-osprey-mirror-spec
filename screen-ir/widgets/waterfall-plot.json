@@ -1,6 +1,6 @@
 {
   "id": "waterfall-plot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A history of the arrays held in one channel, drawn as rows of coloured cells, as caQtDM's caWaterfallPlot draws it. See the README.",
   "supportsPv": true,
   "supportsRules": true,
@@ -20,33 +20,97 @@
         "description": "Channel giving how many elements of each array are drawn; when set, it is used instead of count."
       },
       "count": {
-        "type": "integer",
-        "minimum": 0,
-        "description": "How many elements of each array are drawn; 0: the array's length."
+        "description": "How many elements of each array are drawn; 0: the array's length.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "rows": {
-        "type": "integer",
-        "minimum": 0,
-        "description": "Number of rows kept; the oldest row is dropped when a new one comes."
+        "description": "Number of rows kept; the oldest row is dropped when a new one comes.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "updateMode": {
         "type": "string",
-        "enum": ["monitor", "period"],
+        "enum": [
+          "monitor",
+          "period"
+        ],
         "description": "monitor: a row for every update; period: the latest array once every periodMs, repeated when nothing new came."
       },
       "periodMs": {
-        "type": "integer",
-        "minimum": 100,
-        "description": "In period mode, the time between rows in milliseconds."
+        "description": "In period mode, the time between rows in milliseconds.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 100
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "colorMap": {
         "type": "string",
-        "enum": ["as-is", "grey", "wavelength", "hot", "heat", "jet", "custom"],
+        "enum": [
+          "as-is",
+          "grey",
+          "wavelength",
+          "hot",
+          "heat",
+          "jet",
+          "custom"
+        ],
         "description": "How intensities are coloured; custom uses customColors."
       },
       "customColors": {
         "type": "array",
-        "items": { "type": "string" },
+        "items": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "$role",
+                "fallback"
+              ],
+              "properties": {
+                "$role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "fallback": {
+                  "type": "string",
+                  "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                },
+                "fallbackDark": {
+                  "type": "string",
+                  "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                }
+              }
+            }
+          ]
+        },
         "description": "The colours of the custom colour map, lowest intensity first."
       },
       "discreteCustomColors": {
@@ -54,16 +118,37 @@
         "description": "true: the custom colours are applied in steps; false: blended between them."
       },
       "intensityMin": {
-        "type": "number",
-        "description": "Lowest intensity of the colour scale, unless intensityFromPV takes it from the channel."
+        "description": "Lowest intensity of the colour scale, unless intensityFromPV takes it from the channel.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "intensityMax": {
-        "type": "number",
-        "description": "Highest intensity of the colour scale, unless intensityFromPV takes it from the channel."
+        "description": "Highest intensity of the colour scale, unless intensityFromPV takes it from the channel.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "intensityFromPV": {
         "type": "string",
-        "enum": ["none", "min", "max", "both"],
+        "enum": [
+          "none",
+          "min",
+          "max",
+          "both"
+        ],
         "description": "Which ends of the intensity range are taken from the channel's limits instead of intensityMin and intensityMax."
       },
       "title": {

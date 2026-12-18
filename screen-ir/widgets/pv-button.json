@@ -1,6 +1,6 @@
 {
   "id": "pv-button",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Action button that writes press/release values to a PV.",
   "supportsPv": true,
   "supportsRules": true,
@@ -69,8 +69,16 @@
         "description": "false: a press writes nothing; a pointer press arms the release, which writes releaseValue when it is stated. See the README."
       },
       "fontSize": {
-        "type": "number",
-        "title": "Font Size (px)"
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "fontWeight": {
         "type": "string",
@@ -100,22 +108,138 @@
         "description": "pvState renders the readback PV's current enum string as the face text (EDM menu-button behavior)."
       },
       "onColor": {
-        "type": "string"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "offColor": {
-        "type": "string"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "foregroundColor": {
-        "type": "string"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "backgroundColor": {
-        "type": "string"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "bit": {
-        "type": "integer",
-        "minimum": -1,
-        "maximum": 31,
-        "description": "The bit of the channel's integer value the widget shows (and, for a control, the only bit it writes). -1: the whole value."
+        "description": "The bit of the channel's integer value the widget shows (and, for a control, the only bit it writes). -1: the whole value.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 31
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "signedWord": {
         "type": "boolean",
@@ -157,12 +281,28 @@
             "description": "What the selection sets: the page (absent or page), or, on a tabs node with pageGrid, its row or column."
           },
           "offset": {
-            "type": "integer",
-            "description": "Unused on a pv-button, which has no index."
+            "description": "Unused on a pv-button, which has no index.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
           },
           "page": {
-            "type": "integer",
-            "description": "The page a press selects. Absent: the button selects nothing."
+            "description": "The page a press selects. Absent: the button selects nothing.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
           }
         }
       }

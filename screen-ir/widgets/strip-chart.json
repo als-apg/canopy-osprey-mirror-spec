@@ -1,6 +1,6 @@
 {
   "id": "strip-chart",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A time plot of the live values of one or more PVs over a moving window.",
   "supportsPv": false,
   "supportsRules": true,
@@ -13,10 +13,18 @@
         "type": "string"
       },
       "timeRange": {
-        "type": "number",
-        "exclusiveMinimum": 0,
-        "default": 60,
-        "description": "The window shown, in seconds, ending now."
+        "description": "The window shown, in seconds, ending now.",
+        "anyOf": [
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 60
       },
       "traces": {
         "type": "array",
@@ -35,10 +43,18 @@
               "description": "The trace's legend name."
             },
             "axis": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0,
-              "description": "The index into yAxes of the axis the trace is drawn against."
+              "description": "The index into yAxes of the axis the trace is drawn against.",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ],
+              "default": 0
             },
             "traceType": {
               "type": "string",
@@ -51,13 +67,48 @@
               "description": "step holds each value until the next; none draws the samples without a line between them."
             },
             "lineWidth": {
-              "type": "number",
-              "minimum": 0,
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ],
               "default": 2
             },
             "color": {
-              "type": "string",
-              "description": "The trace's colour."
+              "description": "The trace's colour.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "$role",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "$role": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    },
+                    "fallbackDark": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    }
+                  }
+                }
+              ]
             },
             "visible": {
               "type": "boolean",
@@ -79,11 +130,27 @@
               "default": false
             },
             "minimum": {
-              "type": "number",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ],
               "default": 0
             },
             "maximum": {
-              "type": "number",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "\\$[({]"
+                }
+              ],
               "default": 100
             },
             "logScale": {
@@ -100,8 +167,35 @@
               "default": true
             },
             "color": {
-              "type": "string",
-              "description": "The axis, its labels and its title."
+              "description": "The axis, its labels and its title.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "$role",
+                    "fallback"
+                  ],
+                  "properties": {
+                    "$role": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    },
+                    "fallbackDark": {
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                    }
+                  }
+                }
+              ]
             }
           }
         },
@@ -117,16 +211,97 @@
         "description": "Draws grid lines on the time axis and every value axis."
       },
       "foregroundColor": {
-        "type": "string",
-        "description": "The axes and their labels, except an axis with its own color."
+        "description": "The axes and their labels, except an axis with its own color.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "backgroundColor": {
-        "type": "string",
-        "description": "The plot area. Without surroundColor it also fills the band around it."
+        "description": "The plot area. Without surroundColor it also fills the band around it.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "surroundColor": {
-        "type": "string",
-        "description": "The band around the plot area, behind the axes and title. Absent: the band is drawn as without it."
+        "description": "The band around the plot area, behind the axes and title. Absent: the band is drawn as without it.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       }
     }
   }

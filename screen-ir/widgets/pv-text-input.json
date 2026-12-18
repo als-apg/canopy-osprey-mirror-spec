@@ -1,6 +1,6 @@
 {
   "id": "pv-text-input",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Editable text field bound to a PV. Writes on Enter.",
   "supportsPv": true,
   "supportsRules": true,
@@ -40,8 +40,16 @@
         "default": false
       },
       "fontSize": {
-        "type": "number",
-        "title": "Font Size (px)"
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "fontWeight": {
         "type": "string",
@@ -88,9 +96,17 @@
         "description": "How a number is written; see the README. default and string leave the text to the channel. octal and, with entryBase, hex write the 32-bit word unpadded."
       },
       "precision": {
-        "type": "number",
-        "minimum": 0,
-        "description": "Digits for format; the channel's precision when absent or when precisionFromPV is true."
+        "description": "Digits for format; the channel's precision when absent or when precisionFromPV is true.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "precisionFromPV": {
         "type": "boolean",
@@ -103,20 +119,90 @@
         "description": "Shows the channel's units after the value."
       },
       "foregroundColor": {
-        "type": "string",
-        "description": "The text's colour."
+        "description": "The text's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "backgroundColor": {
-        "type": "string",
-        "description": "The field's colour."
+        "description": "The field's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "minValue": {
-        "type": "number",
-        "description": "The lowest value an entry may have. It applies only when maxValue is also present; equal limits mean no check."
+        "description": "The lowest value an entry may have. It applies only when maxValue is also present; equal limits mean no check.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "maxValue": {
-        "type": "number",
-        "description": "The highest value an entry may have. It applies only when minValue is also present; equal limits mean no check."
+        "description": "The highest value an entry may have. It applies only when minValue is also present; equal limits mean no check.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "limitsFromPV": {
         "type": "boolean",

@@ -1,6 +1,6 @@
 {
   "id": "analog-clock",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A 12-hour analog clock face showing the browser's time, or the time each update of a channel arrives, as caQtDM's caClock does.",
   "supportsPv": true,
   "supportsRules": true,
@@ -29,12 +29,66 @@
         "description": "true: with timeSource local the clock is redrawn every 200 ms instead of every 1000 ms."
       },
       "baseColor": {
-        "type": "string",
-        "description": "The clock's colour when alarmSensitive is false; the face is drawn darker."
+        "description": "The clock's colour when alarmSensitive is false; the face is drawn darker.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "scaleColor": {
-        "type": "string",
-        "description": "The hour and minute marks."
+        "description": "The hour and minute marks.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "alarmSensitive": {
         "type": "boolean",

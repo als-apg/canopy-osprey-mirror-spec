@@ -1,6 +1,6 @@
 {
   "id": "image-view",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Facility / synoptic image, optionally multi-frame, its frame picked by a channel or cycled at a period. Not for live camera data; use pv-image-view (P2) for that.",
   "supportsPv": true,
   "supportsRules": true,
@@ -35,16 +35,32 @@
         "description": "Picks the shown frame of a multi-frame image: the value rounded to the nearest integer. A formula:// channel carries a calc. When present, framePeriodMs is ignored. See the README."
       },
       "framePeriodMs": {
-        "type": "number",
-        "minimum": 0,
-        "description": "With a value above 0 the frames cycle, one per period, wrapping after the last. 0 shows the first frame only. Absent: the file plays at its own timing."
+        "description": "With a value above 0 the frames cycle, one per period, wrapping after the last. 0 shows the first frame only. Absent: the file plays at its own timing.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "contentRotation": {
-        "type": "number",
-        "minimum": 0,
-        "maximum": 360,
-        "default": 0,
-        "description": "Degrees clockwise. The image turns inside the unchanged box about caQtDM's pivot and is clipped to the box. See the README."
+        "description": "Degrees clockwise. The image turns inside the unchanged box about caQtDM's pivot and is clipped to the box. See the README.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 0
       }
     }
   }

@@ -1,6 +1,6 @@
 {
   "id": "pv-radio-group",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Mutually exclusive enum selector for a PV with enum_strings. Authored in the Screen Builder; converter does not auto-translate clusters of QRadioButtons (use a pv-enum-combobox for migrated screens).",
   "supportsPv": true,
   "supportsRules": true,
@@ -29,8 +29,16 @@
         "default": false
       },
       "fontSize": {
-        "type": "number",
-        "title": "Font Size (px)"
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "fontWeight": {
         "type": "string",
@@ -71,16 +79,97 @@
         "description": "true: the channel's states are the items when it has them."
       },
       "selectedColor": {
-        "type": "string",
-        "description": "The face of the selected button (variant buttons)."
+        "description": "The face of the selected button (variant buttons).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "foregroundColor": {
-        "type": "string",
-        "description": "The text's colour."
+        "description": "The text's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "backgroundColor": {
-        "type": "string",
-        "description": "The face of the buttons that are not selected, or the box behind the radio buttons."
+        "description": "The face of the buttons that are not selected, or the box behind the radio buttons.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "selectsPage": {
         "type": "object",
@@ -104,22 +193,54 @@
             "description": "What the selection sets: the page (absent or page), or, on a tabs node with pageGrid, its row or column."
           },
           "offset": {
-            "type": "integer",
-            "description": "Added to the state index or position. Default 0."
+            "description": "Added to the state index or position. Default 0.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
           },
           "page": {
-            "type": "integer",
-            "description": "The page every activation selects, in place of the index."
+            "description": "The page every activation selects, in place of the index.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
           }
         }
       },
       "firstState": {
-        "type": "integer",
-        "description": "The lowest channel state offered and written. Only channel states firstState..lastState are offered and written, and a channel state outside the range selects no item. Absent: no lower bound."
+        "description": "The lowest channel state offered and written. Only channel states firstState..lastState are offered and written, and a channel state outside the range selects no item. Absent: no lower bound.",
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "lastState": {
-        "type": "integer",
-        "description": "The highest channel state offered and written. Only channel states firstState..lastState are offered and written, and a channel state outside the range selects no item. Absent: no upper bound."
+        "description": "The highest channel state offered and written. Only channel states firstState..lastState are offered and written, and a channel state outside the range selects no item. Absent: no upper bound.",
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       }
     }
   }

@@ -1,6 +1,6 @@
 {
   "id": "pv-spinbox",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Numeric spinbox bound to a PV. Writes the value on change.",
   "supportsPv": true,
   "supportsRules": true,
@@ -17,8 +17,16 @@
         "format": "pv-channel"
       },
       "precision": {
-        "type": "number",
-        "minimum": 0
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "precisionFromPV": {
         "type": "boolean",
@@ -29,10 +37,26 @@
         "default": false
       },
       "minValue": {
-        "type": "number"
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "maxValue": {
-        "type": "number"
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "limitsFromPV": {
         "type": "boolean",
@@ -59,10 +83,18 @@
         "description": "How a number is written; see the README. default and string leave the text to the channel."
       },
       "increment": {
-        "type": "number",
-        "exclusiveMinimum": 0,
-        "default": 1,
-        "description": "The step of the step buttons and arrow keys."
+        "description": "The step of the step buttons and arrow keys.",
+        "anyOf": [
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 1
       },
       "buttonsOnLeft": {
         "type": "boolean",
@@ -70,8 +102,16 @@
         "description": "Puts the step buttons left of the value."
       },
       "fontSize": {
-        "type": "number",
-        "title": "Font Size (px)"
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "fontWeight": {
         "type": "string",
@@ -92,12 +132,66 @@
         "title": "Font Style"
       },
       "foregroundColor": {
-        "type": "string",
-        "description": "The value's colour."
+        "description": "The value's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "backgroundColor": {
-        "type": "string",
-        "description": "The field's colour."
+        "description": "The field's colour.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "digitStepping": {
         "type": "string",
@@ -108,21 +202,45 @@
         "description": "Draws a digit wheel. per-digit: an up and a down button per digit; selected-digit: one pair of buttons stepping the selected digit. Absent: the spin box with increment. See the README."
       },
       "integerDigits": {
-        "type": "integer",
-        "minimum": 0,
-        "description": "With digitStepping: the digits before the point, fixed. Absent: sized from the channel."
+        "description": "With digitStepping: the digits before the point, fixed. Absent: sized from the channel.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "decimalDigits": {
-        "type": "integer",
-        "minimum": 0,
-        "description": "With digitStepping: the digits after the point, fixed. Absent: the channel's precision, at most maxChannelPrecision."
+        "description": "With digitStepping: the digits after the point, fixed. Absent: the channel's precision, at most maxChannelPrecision.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "maxChannelPrecision": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 18,
-        "default": 4,
-        "description": "With digitStepping and no decimalDigits: the most decimals the channel's precision gives."
+        "description": "With digitStepping and no decimalDigits: the most decimals the channel's precision gives.",
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 4
       },
       "writeOn": {
         "type": "string",

@@ -1,6 +1,6 @@
 {
   "id": "pv-tank",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A tank or bar that fills with a numeric PV's value between limits, with an optional scale.",
   "supportsPv": true,
   "supportsRules": true,
@@ -17,14 +17,30 @@
         "format": "pv-channel"
       },
       "minValue": {
-        "type": "number",
-        "default": 0,
-        "description": "The low end of the range when limitsFromPV is false."
+        "description": "The low end of the range when limitsFromPV is false.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 0
       },
       "maxValue": {
-        "type": "number",
-        "default": 100,
-        "description": "The high end of the range when limitsFromPV is false."
+        "description": "The high end of the range when limitsFromPV is false.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": 100
       },
       "limitsFromPV": {
         "type": "boolean",
@@ -55,24 +71,140 @@
         "description": "Also draws a scale on the opposite side."
       },
       "fillColor": {
-        "type": "string",
-        "description": "The fill."
+        "description": "The fill.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "emptyColor": {
-        "type": "string",
-        "description": "The bar where it is not filled."
+        "description": "The bar where it is not filled.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "foregroundColor": {
-        "type": "string",
-        "description": "The scale and its labels."
+        "description": "The scale and its labels.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "backgroundColor": {
-        "type": "string",
-        "description": "Fills the box."
+        "description": "Fills the box.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "fontSize": {
-        "type": "number",
-        "title": "Font Size (px)"
+        "title": "Font Size (px)",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "fontWeight": {
         "type": "string",
@@ -122,6 +254,10 @@
             "enum": [
               "fromPV"
             ]
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
           }
         ],
         "default": "fromPV"
@@ -172,31 +308,144 @@
         "type": "object",
         "properties": {
           "lowAlarm": {
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
           },
           "lowWarning": {
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
           },
           "highWarning": {
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
           },
           "highAlarm": {
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "\\$[({]"
+              }
+            ]
           }
         },
         "description": "The stated zone limits, used with zoneLimitsFrom stated."
       },
       "normalZoneColor": {
-        "type": "string",
-        "description": "The normal zone. Absent: the viewer's alarm palette."
+        "description": "The normal zone. Absent: the viewer's alarm palette.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "warningZoneColor": {
-        "type": "string",
-        "description": "The warning zones. Absent: the viewer's alarm palette."
+        "description": "The warning zones. Absent: the viewer's alarm palette.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "alarmZoneColor": {
-        "type": "string",
-        "description": "The alarm zones. Absent: the viewer's alarm palette."
+        "description": "The alarm zones. Absent: the viewer's alarm palette.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
       },
       "fillReversed": {
         "type": "boolean",
@@ -217,8 +466,16 @@
         "description": "Where the fill starts, or how the value is marked; see the README."
       },
       "reference": {
-        "type": "number",
-        "description": "The value the fill starts from with fillMode reference."
+        "description": "The value the fill starts from with fillMode reference.",
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       }
     }
   }
