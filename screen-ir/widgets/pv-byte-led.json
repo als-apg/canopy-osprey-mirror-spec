@@ -120,6 +120,16 @@
         "default": false,
         "description": "Square LEDs that fill their cell, instead of round ones."
       },
+      "cellStyle": {
+        "type": "string",
+        "enum": [
+          "glow",
+          "outlined",
+          "sunken"
+        ],
+        "default": "glow",
+        "description": "How each bit's cell is drawn. See the README."
+      },
       "labels": {
         "type": "array",
         "items": {
@@ -131,6 +141,15 @@
         "type": "string",
         "format": "pv-channel",
         "description": "An enum channel whose state labels name the bits by absolute bit: the i-th LED, the bit at shift + i, takes state label shift + i. labels win where both are set. See the README."
+      },
+      "labelAlignment": {
+        "type": "string",
+        "enum": [
+          "left",
+          "center",
+          "right"
+        ],
+        "description": "Where a label sits along its cell. See the README."
       },
       "foregroundColor": {
         "anyOf": [

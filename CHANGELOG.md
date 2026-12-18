@@ -57,6 +57,7 @@
 - `pv-label` 1.4.0, `pv-text-input` 1.6.0 and `pv-radio-group` 1.4.0 take `fitText`: the text starts at `fontSize` and shrinks to fit its box. `pv-radio-group` also takes `buttonBorderColor`. Two conformance cases use them (122 in all).
 - `pv-tank` 1.1.0 and `pv-meter` 1.3.0 take `scaleDivisions` and `scaleMinorDivisions`, `showReferenceMarker` and `gaugeFormat`, caQtDM's gauge template, printed as caQtDM's reference build prints it; `formatTemplate` keeps its meaning. `pv-meter` also takes `reference`, `faceFill` (`sweep` or `circle`) and `scalePlacement` (`inside` or `outside`); `pv-tank` takes `barOutlineColor`, `showValue` (the value written on the bar) and `peakDecayTime` (a falling peak line). The README defines them. Eight conformance cases use them (130 in all).
 - `strip-chart` 1.1.0 takes `timeAxis` (`clock`, `clockFixed` or `elapsed`), `elapsedUnit` and `xTicks` for its time axis, `gridColor`, `xTitle`, `showXAxis`, the trace type `fill`, and `minSource` and `maxSource` (`channel` or `stated`) on each axis, per end, applied only on an axis that carries one of them. The README defines them. Three conformance cases use them (133 in all).
+- `pv-byte-led` 1.3.0 takes `cellStyle` (`glow`, the default, `outlined` or `sunken`) and `labelAlignment`; `pv-checkbox` 1.3.0 takes `backgroundColor` (the box) and `disconnectedStyle` (`toggle` or `plain`). The README defines them. Two conformance cases use them (135 in all).
 
 ## 0.3.0
 

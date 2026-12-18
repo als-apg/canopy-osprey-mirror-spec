@@ -205,6 +205,13 @@ A `pv-byte-led` draws `numBits` LEDs in a row, or in a column when `orientation`
 
 `labelsChannel` (a `pv-channel`) names the bits from the state labels of that enum channel, by absolute bit: the LED of the bit at `shift + i` takes state label `shift + i`, where `labels[i]` would name it. The labels are drawn as `labels` are. A bit beyond the last state label shows its bit number, and a present but empty label shows empty. While the channel has never connected, every bit shows its number; a channel lost after it answered keeps its last labels. `labelsChannel` draws no disconnected cue of its own: the widget's cue follows `pv` alone. Where both are set, `labels` win.
 
+`numBits` defaults to 8. `cellStyle` says how each bit's cell is drawn:
+- `glow` (the default): as above.
+- `outlined`: each LED in a 1 px black outline, as caQtDM's caByte draws its cells.
+- `sunken`: each bit is a sunken panel 1 px wide, with its label inside it, as caQtDM's caBitnames draws it. While the channel is disconnected, the cells keep their last colours.
+
+`labelAlignment` (`left`, `center` or `right`) places a label along its cell. Absent, a label sits as above.
+
 ### Group frames
 
 A `group-box` or `group` with a `backgroundColor` fills its box with it. A `group-box`'s title is drawn in its `foregroundColor` and font, and its frame in `lineColor`, or in `foregroundColor` when there is no `lineColor`:
@@ -331,6 +338,12 @@ Both:
 - **W-25** A click or Space on a checked box writes `offValue`, and the box becomes unchecked.
 - **W-26** The values are trimmed, and read at the write by channel kind. A scalar channel gets a number, or integer text, as that number, and nothing for any other text. An enum or a string channel gets the value as a string, integer text included; the control system matches a state label, then a number. At each readback update, on a scalar channel the box is checked when the readback equals `onValue` as a number, unchecked when it equals `offValue`, else partly checked; on an enum channel the same against the readback's state label; on a string channel it is always partly checked.
 - **W-50** The label has no mnemonic: no Alt key combination writes.
+
+A `pv-checkbox`'s `backgroundColor` fills the box itself, the base the check mark is drawn on, as the Base colour of a Qt check box. `disconnectedStyle` says how the box is drawn while its channel is disconnected:
+- `toggle`: as caQtDM's caToggleButton, the box and its label white on white.
+- `plain`: as a plain check box, drawn as when connected under the whole-widget disconnected cue.
+
+Absent, the box is drawn as without it.
 
 A `pv-radio-group`'s `buttonBorderColor` draws each button's border, in place of the viewer's own fixed button border.
 
@@ -632,7 +645,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 133/133 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 135/135 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

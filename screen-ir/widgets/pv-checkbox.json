@@ -74,6 +74,37 @@
           }
         ]
       },
+      "backgroundColor": {
+        "description": "The box's own fill, the base the check mark is drawn on.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
       "fontSize": {
         "title": "Font Size (px)",
         "anyOf": [
@@ -117,6 +148,14 @@
           "string"
         ],
         "description": "With onValue: a click from checked writes offValue. See the README."
+      },
+      "disconnectedStyle": {
+        "type": "string",
+        "enum": [
+          "toggle",
+          "plain"
+        ],
+        "description": "How the box is drawn while its channel is disconnected. See the README."
       }
     }
   }
