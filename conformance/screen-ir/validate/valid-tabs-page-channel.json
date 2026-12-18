@@ -35,12 +35,8 @@
           "type": "tabs",
           "props": {
             "tabs": [
-              {
-                "label": "A"
-              },
-              {
-                "label": "B"
-              }
+              "A",
+              "B"
             ],
             "pageChannel": {
               "channel": "DEMO:PAGE",

@@ -217,6 +217,8 @@ A `frame` draws its `shape` with its `shadow` (`plain`, the default, `raised` or
 
 A `tabs` node's page can follow a channel, and a writing widget can select it.
 
+A `tabs` node's `tabs` are its page titles, one string per child page, in order, and `activeTab` is the page shown at open, counting from 0 (default 0). Without `tabs` (or with an empty list) the node has no tab bar and draws its children as a `group` does.
+
 `pageChannel` on a `tabs` node is `{ "channel": ..., "trigger": ..., "initialValue": ..., "axis": ... }`, with `channel` (a `pv-channel`) and `trigger` required. The page is the channel's value truncated toward zero. Only a sample that is connected and has a finite numeric value counts: a disconnected sample, or no sample yet, neither selects a page nor updates the trigger state. `initialValue` defaults to 0.
 - `change`: at open, the page of `initialValue` is selected, and `lastInt` is `initialValue` truncated. On each value whose truncation `p` differs from `lastInt`, page `p` is selected (ignored when there is no such page), and `lastInt` becomes `p` whether or not the page exists. Operator tab clicks and `selectsPage` selections never change `lastInt`.
 - `first`: at open, the page of `initialValue` is selected, and never again.
@@ -225,6 +227,8 @@ A `tabs` node's page can follow a channel, and a writing widget can select it.
 The selected page and the trigger state belong to the screen instance, not to the drawn container, so they survive the container, or an embedded screen holding it, being unmounted on an inactive page. A value that arrives while an embedded screen holding the container is unmounted is not seen (caQtDM keeps embedded screens alive). The page channel doesn't count toward the container's connection cue.
 
 `pageGrid` (`{ "columns": n }`, n at least 1) makes the pages a dense row-major grid on one merged tab bar, as a caQtDM double-tab container. A selection with `axis` `row` or `column` stores that coordinate and keeps the other, even when no page exists at the result. A page is shown only when (row, column) names one; while it names none, the page shown stays as it was. An operator click on page k of the bar sets (row, column) to (⌊k / columns⌋, k mod columns). `axis` `page`, or no `axis`, selects the page itself. On a `tabs` node without `pageGrid`, a selection with `axis` `row` or `column`, from `selectsPage` or `pageChannel`, is ignored: it selects no page and stores nothing.
+
+`pageGrid.rowBar` `true` draws caQtDM's caDoubleTabWidget's two bars in place of the merged one: a horizontal bar with one tab per column, which selects the column, and a vertical bar with one tab per row, which selects the row. A click on a tab sets that coordinate and keeps the other, as a selection with `axis` `column` or `row` does, and the shown page follows the rules above. Column tab c is titled by the page at row 0, column c, and row tab r by the page at row r, column 0. Absent or `false`, there is one merged bar.
 
 `selectsPage` on a `pv-radio-group`, `pv-enum-combobox` or `pv-button` is `{ "target": ..., "axis": ..., "offset": ..., "page": ... }`, with `target`, the id of a `tabs` node, required. Every operator activation (a click or a choice, including choosing the current item again) selects a page of `target`, at the act and before any write, confirmation or password step:
 - the page is `page` when it is stated;
@@ -561,7 +565,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 111/111 | |
+| `tools/check.py` (reference) | Level 2, 112/112 | |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

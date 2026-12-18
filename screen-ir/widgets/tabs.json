@@ -11,20 +11,13 @@
     "properties": {
       "tabs": {
         "type": "array",
-        "minItems": 1,
         "items": {
-          "type": "object",
-          "required": [
-            "label"
-          ],
-          "properties": {
-            "label": {
-              "type": "string"
-            }
-          }
-        }
+          "type": "string"
+        },
+        "description": "The page titles, one per child page, in order."
       },
-      "activeIndex": {
+      "activeTab": {
+        "description": "The page shown at open, counting from 0.",
         "anyOf": [
           {
             "type": "integer",
@@ -256,6 +249,10 @@
                 "pattern": "\\$[({]"
               }
             ]
+          },
+          "rowBar": {
+            "type": "boolean",
+            "description": "Draws a second tab bar, one tab per row, above the merged bar. See the README."
           }
         }
       }

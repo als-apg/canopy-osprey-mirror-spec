@@ -35,18 +35,10 @@
           "type": "tabs",
           "props": {
             "tabs": [
-              {
-                "label": "R0C0"
-              },
-              {
-                "label": "R0C1"
-              },
-              {
-                "label": "R1C0"
-              },
-              {
-                "label": "R1C1"
-              }
+              "R0C0",
+              "R0C1",
+              "R1C0",
+              "R1C1"
             ],
             "pageGrid": {
               "columns": 2
