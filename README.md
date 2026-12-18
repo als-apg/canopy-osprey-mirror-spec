@@ -438,9 +438,37 @@ The chart's colours:
 - `surroundColor` fills the band around the plot area, behind the axes and the title. Without it, the band is drawn in `backgroundColor` too.
 - `foregroundColor` is the axes and their labels, and an axis's `color` overrides it for that axis.
 
+### XY plots
+
+An `xy-plot` plots each of its `curves`, a Y channel against an X channel, or against the sample index when `x_channel` is absent or `null`. A curve is open: a converter may pass a PyDM curve's own keys through (`barWidth`, thresholds, `redraw_mode`, `buffer_size`), and a viewer ignores the ones it doesn't use. A curve with only an X channel is legal. The keys a viewer reads:
+- `y_channel`, `x_channel`: `pv-channel` strings or `null`. `name` is the curve's legend entry, `color` its colour, and `yAxisName` the `name` of the Y axis it is drawn against.
+- `traceType`: `line`, `none` (the points only), `sticks` (a vertical line from 0 to each point), `horizontalSticks` (a horizontal line from 0 to each point), `step` (each value held until the next) or `fill` (filled between the curve and 0 in the curve's colour, outlined 2 px in `foregroundColor`). Absent: a line, unless `lineStyle` is 0.
+- `lineStyle`, a Qt pen style (0 none, 1 solid, 2 dash, 3 dot, 4 dash-dot, 5 dash-dot-dot), and `lineWidth` (default 1).
+- `symbol` and `symbolSize`: the marker at each point. `symbol` is any string or `null`; `null` and `none` draw none. A viewer draws `circle`, `square`, `diamond`, `triangle`, `triangleDown`, `triangleLeft`, `triangleRight`, `cross`, `hline`, `vline`, `star1`, `star2` and `hexagon`, and a name it doesn't know as it would without it.
+
+`xAxis` and each of `yAxes` are `{ "name", "label", "minRange", "maxRange", "autoRange", "logMode", "grid", "visible" }`, with `color` on a Y axis (its line, labels and grid). An axis that doesn't autoscale spans `minRange` to `maxRange`; `minRange` above `maxRange` inverts it. `logMode` (default false) makes it logarithmic. Axes are open too.
+
+On `xAxis`, `timeScale` `true` reads the X values as milliseconds since the epoch and labels them in local time as `hh:mm:ss` over `dd-MM-yy`. `ticks` (at least 1) cuts a linear or time X axis into exactly that many equal steps; an autoscaled axis first rounds its bounds outward, as Qwt's linear autoscale does, and then cuts them. A logarithmic axis ignores `ticks`, and without it the viewer picks the ticks.
+
+`rangeFromChannel` `true` on an axis shows `minRange` to `maxRange` (autoscaling when neither is present) until `curves[0]` first connects, then takes that curve's channel's display limits, `x_channel`'s for `xAxis` and `y_channel`'s for a Y axis. When they are equal, absent or both 0, the axis autoscales from then on, and a later connect doesn't move it back. `minChannel` and `maxChannel` (`pv-channel`s) set one end of the axis each from their values, as they change; the other end stays where it is.
+
+The plot's colours are `backgroundColor` (the plot area), `surroundColor` (the band around it, behind the axes and title; without it, `backgroundColor`), `foregroundColor` (the axes and their labels) and `gridColor` (the grid lines, dashed; without it, as before). `showLegend` `true` draws the legend (default false).
+
+How it acquires, as caQtDM's caCartesianPlot:
+- `triggerChannel`: the curves are redrawn only when it updates, with the latest data of each.
+- `eraseChannel` clears every curve's points when it updates with a value that is not 0, truncated toward zero (`eraseMode` `ifNotZero`, or no `eraseMode`), or that is 0 (`ifZero`).
+- `count`, or the value of `countChannel` rounded when it is at least 0.5, caps the points of each array curve. A curve whose X and Y are both scalars collects that many points: with `plotMode` `stopAtCount` it stops adding points once it has them, with `lastCount` (or no `plotMode`) it drops the oldest point for each new one. Without either, a scalar curve shows its one latest point.
+- `alignGroup` (at least 1): the `xy-plot` nodes of one window that share the number give their left Y axes one width, the widest of them, so their plot areas line up.
+
+### Multi-state LEDs
+
+A `pv-multi-state-led` is an LED whose colour and label come from the state its channel's value matches. `states` lists `{ "value", "label", "color" }`; the first state whose `value` equals the channel's value is shown. A value that matches no state shows `fallbackColor` (default `#ff00ff`) and `fallbackLabel` (default `Err`). Without `pv`, `severity_channels` makes it show the highest alarm severity of those channels, as Phoebus's LED does. A node with neither shows the fallback.
+
+`square` draws a square LED, otherwise round, outlined in `lineColor`; the label is drawn in `foregroundColor` and the widget's font. `gradient` `true` shades the LED with a highlight, as caQtDM's caLed with gradientEnabled; absent, it is drawn as without it.
+
 ### Widgets without a channel
 
-`pv` is optional on `pv-enum-combobox`, `pv-checkbox`, `pv-radio-group`, `pv-text-input`, `pv-spinbox`, `pv-byte-led`, `pv-tank` and `pv-meter`, as on `pv-button`. A converter writes them without one when the source widget names no channel. Such a widget is drawn as when it has never connected, and it writes nothing. An `image-view` without `src` draws an empty frame.
+`pv` is optional on `pv-enum-combobox`, `pv-checkbox`, `pv-radio-group`, `pv-text-input`, `pv-spinbox`, `pv-byte-led`, `pv-tank` and `pv-meter`, as on `pv-button`. A converter writes them without one when the source widget names no channel. Such a widget is drawn as when it has never connected, and it writes nothing. A `pv-multi-state-led` needs no `pv` either; without one it is drawn as [Multi-state LEDs](#multi-state-leds) says. An `image-view` without `src` draws an empty frame.
 
 ### Macro choosers
 
@@ -529,7 +557,7 @@ Each file in `screen-ir/widgets/` defines one IR widget type:
 - **`id`** is the IR `type` value and must equal the filename.
 - **`version`** is a semver string. Bump the major version on an incompatible `propSchema` change and the minor version on a compatible one, such as a new optional prop.
 - **`description`** says what the widget is.
-- **`supportsPv`**, **`supportsRules`** and **`supportsChildren`** say whether the widget binds a PV through a top-level `pv-channel` prop, whether rules can target it, and whether its node can have `children`. `waveform-plot` binds PVs only inside its `curves`, `strip-chart` only inside its `traces`, `pv-table` only inside its `channels`, and `tabs` only inside its `pageChannel`, so their `supportsPv` is false.
+- **`supportsPv`**, **`supportsRules`** and **`supportsChildren`** say whether the widget binds a PV through a top-level `pv-channel` prop, whether rules can target it, and whether its node can have `children`. `waveform-plot` and `xy-plot` bind PVs only inside their `curves` and, on an `xy-plot`, its acquisition and axis channels, `strip-chart` only inside its `traces`, `pv-table` only inside its `channels`, and `tabs` only inside its `pageChannel`, so their `supportsPv` is false.
 - **`propSchema`** is a JSON Schema (draft-07, `"$schema": "http://json-schema.org/draft-07/schema#"`) describing the node's `props`.
 
 **`format: "pv-channel"`** marks a string prop whose value is a PV address, such as `DEMO:A`, `ca://DEMO:A` or `pva://DEMO:A`, or a `formula://<name>` reference to a screen formula. A rule's `targetProperty` can't name a `pv-channel` prop.
@@ -566,7 +594,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 112/112 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 120/120 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
