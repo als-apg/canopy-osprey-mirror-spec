@@ -14,6 +14,7 @@
         "description": "URL or path to the image asset."
       },
       "fit": {
+        "description": "Older than stretchMode, which a viewer reads instead; no converter writes it.",
         "type": "string",
         "enum": [
           "fill",
@@ -22,6 +23,17 @@
           "none"
         ],
         "default": "contain"
+      },
+      "stretchMode": {
+        "type": "string",
+        "enum": [
+          "none",
+          "fit",
+          "fill",
+          "stretch"
+        ],
+        "default": "fit",
+        "description": "How the image fills its box: none, at its own size; fit, scaled to fit, keeping its aspect; fill, scaled to cover the box, keeping its aspect, cut at the box; stretch, scaled to fill the box, each axis on its own. The Phoebus front end writes stretch for a picture that does not keep its aspect. A viewer draws a value it doesn't recognize as fit. See the README."
       },
       "alt": {
         "type": "string"

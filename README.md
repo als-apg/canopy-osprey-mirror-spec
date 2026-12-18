@@ -458,6 +458,8 @@ A single-frame image looks the same with either field.
 
 An `image-view` shows an image file. Live camera data, an image carried in an array channel, is a `live-image` (see [Live images](#live-images)).
 
+`stretchMode` says how an `image-view`'s image fills its box: `none` at its own size; `fit` (the default, and what a viewer uses for a value it doesn't recognize) scaled to fit, keeping its aspect; `fill` scaled to cover the box, keeping its aspect, and cut at the box; `stretch` scaled to fill the box, each axis on its own. The Phoebus front end writes `stretch` for a picture whose `preserve_ratio` is false. A viewer reads `stretchMode` and ignores the older `fit`, which no converter writes.
+
 ### Content rotation
 
 `contentRotation` on an `image-view`, `rectangle`, `ellipse`, `polygon` or `line` turns the drawing clockwise by that many degrees (0 to 360, default 0), inside its box. The box doesn't move or change size, and the drawing is clipped to it:
@@ -523,9 +525,13 @@ A `pv-multi-state-led` is an LED whose colour and label come from the state its 
 
 `icon` on a `regular-button` draws an image on the button, a file resolved as an `image-view`'s `src` is. A `regular-button` doesn't need a `label`: without one it draws no text.
 
+`foregroundColor` (the label) and `backgroundColor` (the face) colour a `related-display-button` and a `shell-command-button` as they colour a `regular-button`; the caQtDM front end writes them from caRelatedDisplay's and caShellCommand's foreground and background.
+
 ### Widgets without a channel
 
 `pv` is optional on `pv-enum-combobox`, `pv-checkbox`, `pv-radio-group`, `pv-text-input`, `pv-spinbox`, `pv-byte-led`, `pv-tank` and `pv-meter`, as on `pv-button`. A converter writes them without one when the source widget names no channel. Such a widget is drawn as when it has never connected, and it writes nothing. A `pv-multi-state-led` needs no `pv` either; without one it is drawn as [Multi-state LEDs](#multi-state-leds) says. An `image-view` without `src` draws an empty frame.
+
+`customItems` on a `pv-enum-combobox` lists the items it offers, in order, in place of the channel's own states, as the items of a plain Qt combo box; choosing one writes its text. Empty or absent, the channel's states are offered. Without `pv`, the field shows the first item.
 
 ### Macro choosers
 
@@ -654,7 +660,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 138/138 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 141/141 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

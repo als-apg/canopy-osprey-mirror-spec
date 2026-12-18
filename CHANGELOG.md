@@ -59,6 +59,7 @@
 - `strip-chart` 1.1.0 takes `timeAxis` (`clock`, `clockFixed` or `elapsed`), `elapsedUnit` and `xTicks` for its time axis, `gridColor`, `xTitle`, `showXAxis`, the trace type `fill`, and `minSource` and `maxSource` (`channel` or `stated`) on each axis, per end, applied only on an axis that carries one of them. The README defines them. Three conformance cases use them (133 in all).
 - `pv-byte-led` 1.3.0 takes `cellStyle` (`glow`, the default, `outlined` or `sunken`) and `labelAlignment`; `pv-checkbox` 1.3.0 takes `backgroundColor` (the box) and `disconnectedStyle` (`toggle` or `plain`). The README defines them. Two conformance cases use them (135 in all).
 - `text-label` 1.3.0 takes `runs`, rich text drawn in place of `text`; `regular-button` 1.3.0 takes `icon`, an image on the button; `waveform-table` 1.1.0 takes `elementChannels`, an array the viewer composes from member channels as caQtDM's vector caCalc does. The README defines them. Three conformance cases use them (138 in all).
+- `image-view` 1.2.0 takes `stretchMode` (`none`, `fit`, `fill` or `stretch`), `pv-enum-combobox` 1.4.0 takes `customItems`, the items it offers in place of the channel's states, and `related-display-button` 1.2.0 and `shell-command-button` 1.2.0 take `foregroundColor` and `backgroundColor`. Converters already wrote them and viewers already read them. The README defines them. Three conformance cases use them (141 in all).
 
 ## 0.3.0
 

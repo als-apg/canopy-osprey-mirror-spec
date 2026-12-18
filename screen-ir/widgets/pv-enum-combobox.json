@@ -13,6 +13,13 @@
         "type": "string",
         "format": "pv-channel"
       },
+      "customItems": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The items offered, in order, in place of the channel's own states; choosing one writes its text. Absent or empty: the channel's states. Without pv the field shows the first item. See the README."
+      },
       "searchable": {
         "type": "boolean",
         "default": false
