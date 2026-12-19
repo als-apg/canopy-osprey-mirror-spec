@@ -93,12 +93,19 @@
         "kind": { "enum": ["scalar", "timeseries", "waveform"] },
         "expression": { "type": "string" },
         "bindings": {
+          "description": "The formula's inputs, token name to channel. The token {prev} is reserved for the formula's own previous answer, so no binding is named prev.",
           "type": "object",
+          "propertyNames": { "not": { "const": "prev" } },
           "additionalProperties": { "type": "string" }
         },
         "initialValue": {
-          "description": "The formula channel's value from the first frame until its first computed answer in this screen instance; never again once it has answered. It isn't an answer for write safety, and not a fallback for a lost input.",
+          "description": "The formula channel's value from the first frame until its first computed answer in this screen instance; never again once it has answered. It isn't an answer for write safety, and not a fallback for a lost input. In an expression that reads {prev}, it is also {prev} until the first answer.",
           "type": ["number", "string"]
+        },
+        "periodMs": {
+          "description": "The formula is evaluated again every periodMs milliseconds from the screen's start, besides on each binding update; see the README. Absent: only binding updates evaluate it.",
+          "type": "integer",
+          "minimum": 100
         }
       }
     },

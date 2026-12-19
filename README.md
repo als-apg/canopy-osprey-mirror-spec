@@ -127,6 +127,22 @@ A `macros[]` entry declares a macro by `name`, with a `default` (required on a s
 
 A `formulas[]` entry may carry `initialValue`, a number or a string: the formula channel's value from the first frame until its first computed answer. It shows only while the formula has never answered in this screen instance, and only for a formula that resolves. An error or a missing value before the first answer keeps it on screen, with the error kept for the hover. Once the formula has answered, a lost input gives no current result, never `initialValue` again, even when the channel is closed and reopened (on a tab page, a hidden node, an embedded screen drawn again). `initialValue` isn't an answer for write safety and isn't a fallback. It seeds a formula channel only: a `loc://` channel's `init` is that channel's value and answers rules as any value does.
 
+#### Self-reading formulas
+
+A formula can read its own previous answer and be evaluated on a period, as a caQtDM caCalc that reads its own variable counts at each soft-channel refresh:
+- The token `{prev}` in `expression` is the formula's own last answer. It is reserved: no key of `bindings` is named `prev`. Until the first answer, `{prev}` is `initialValue`, or 0 without one.
+- `periodMs` (an integer, at least 100) evaluates the formula every `periodMs` milliseconds. Either may come without the other: `{prev}` without `periodMs` is evaluated on binding updates only, and `periodMs` without `{prev}` evaluates again from the same inputs.
+
+The viewer evaluates a formula with `{prev}` or `periodMs` itself, in the page, once per screen instance, from the screen's start for as long as the instance lives, whether or not a widget reading it is drawn. A reload starts it again from `initialValue`. It is evaluated:
+- once for each update of a binding;
+- once at each period tick, at t₀ + k × `periodMs` for k = 1, 2, …, where t₀ is the screen's start. The first tick is one period after the start, not at the start.
+
+An evaluation needs a value for every binding. While a binding has no value yet, or its channel is lost, the formula isn't evaluated: it gives no current result (or `initialValue` before its first answer, as above), and `{prev}` keeps the last answer. When every binding has a value again, evaluation goes on from that answer. A formula with no bindings is evaluated at every tick. An evaluation that fails gives no answer and leaves `{prev}` as it was.
+
+The ticks follow the page's clock. A tick that the browser delays, in a hidden or throttled page, is evaluated once when it fires, and missed ticks are not made up: a tab hidden for ten periods counts once on its return, not ten times. Under a test clock that the test advances by T from the start, with no binding updates, the formula is evaluated exactly ⌊T / `periodMs`⌋ times.
+
+`{prev}` and `periodMs` apply to a scalar formula (`kind` absent or `scalar`); a viewer treats another kind that carries them as not resolving. The answers are a formula channel's values as any other: read-only, and never a write.
+
 `localChannels`, next to `formulas`, is a list of `loc://` addresses in the grammar `loc://<name>?type=<type>&init=<value>`, optionally followed by `&precision=<n>`, the display precision the channel reports (without it, the channel reports none of its own, as before). A converter writes `&precision=3` on a caQtDM soft channel, whose precision caQtDM fixes at 3. The viewer declares each one when the screen starts, so its initial value holds before, and whether or not, any widget naming it is drawn.
 
 ### Colour mode
@@ -660,7 +676,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 141/141 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 144/144 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
