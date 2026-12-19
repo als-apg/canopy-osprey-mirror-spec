@@ -135,13 +135,15 @@ A formula can read its own previous answer and be evaluated on a period, as a ca
 - The token `{prev}` in `expression` is the formula's own last answer. It is reserved: no key of `bindings` is named `prev`. Until the first answer, `{prev}` is `initialValue`, or 0 without one.
 - `periodMs` (an integer, at least 100) evaluates the formula every `periodMs` milliseconds. Either may come without the other: `{prev}` without `periodMs` is evaluated on binding updates only, and `periodMs` without `{prev}` evaluates again from the same inputs.
 
-The viewer evaluates a formula with `{prev}` or `periodMs` itself, in the page, once per screen instance, from the screen's start for as long as the instance lives, whether or not a widget reading it is drawn. A reload starts it again from `initialValue`. It is evaluated:
+The viewer evaluates a formula with `{prev}` or `periodMs` itself, in the page, once per screen instance, from the screen's start for as long as the instance lives, whether or not a widget reading it is drawn (an embedded screen's formula pauses while the embed isn't mounted, as below). A reload starts it again from `initialValue`. It is evaluated:
 - once for each update of a binding;
 - once at each period tick, at t₀ + k × `periodMs` for k = 1, 2, …, where t₀ is the screen's start. The first tick is one period after the start, not at the start.
 
 An evaluation needs a value for every binding. While a binding has no value yet, or its channel is lost, the formula isn't evaluated: it gives no current result (or `initialValue` before its first answer, as above), and `{prev}` keeps the last answer. When every binding has a value again, evaluation goes on from that answer. A formula with no bindings is evaluated at every tick. An evaluation that fails gives no answer and leaves `{prev}` as it was.
 
 The ticks follow the page's clock. A tick that the browser delays, in a hidden or throttled page, is evaluated once when it fires, and missed ticks are not made up: a tab hidden for ten periods counts once on its return, not ten times. Under a test clock that the test advances by T from the start, with no binding updates, the formula is evaluated exactly ⌊T / `periodMs`⌋ times.
+
+A formula declared by an embedded screen pauses while that embed isn't mounted, for example on a tab page that isn't selected: no timer runs for it and its bindings' updates aren't seen. When the same instance is drawn again it resumes from its last answer, not from `initialValue`, on the same t₀ grid, and the ticks missed while it was unmounted are not made up, as for a hidden page. A formula of the root screen keeps running when a tab page inside the root is switched.
 
 `{prev}` and `periodMs` apply to a scalar formula (`kind` absent or `scalar`); a viewer treats another kind that carries them as not resolving. The answers are a formula channel's values as any other: read-only, and never a write.
 
