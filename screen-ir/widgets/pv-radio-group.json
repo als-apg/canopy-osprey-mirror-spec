@@ -1,6 +1,6 @@
 {
   "id": "pv-radio-group",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Mutually exclusive enum selector for a PV with enum_strings. Authored in the Screen Builder; converter does not auto-translate clusters of QRadioButtons (use a pv-enum-combobox for migrated screens).",
   "supportsPv": true,
   "supportsRules": true,
@@ -20,6 +20,11 @@
           "vertical"
         ],
         "default": "vertical"
+      },
+      "itemsReversed": {
+        "type": "boolean",
+        "default": false,
+        "description": "true: the items are laid out last first, the first item at the bottom of a column or the right end of a row, as caQtDM's caChoice RowInverse. What an item selects and writes doesn't change. See the README."
       },
       "alarmSensitive": {
         "type": "boolean",

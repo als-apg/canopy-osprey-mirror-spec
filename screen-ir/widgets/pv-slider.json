@@ -1,6 +1,6 @@
 {
   "id": "pv-slider",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Slider control bound to a PV setpoint.",
   "supportsPv": true,
   "supportsRules": true,
@@ -40,7 +40,79 @@
       },
       "showValue": {
         "type": "boolean",
-        "default": true
+        "default": false,
+        "description": "true writes the value as text beside the slider. Only a stated true draws it. See the README."
+      },
+      "valueColor": {
+        "description": "The value text. Absent: foregroundColor.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "$role",
+              "fallback"
+            ],
+            "properties": {
+              "$role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "fallback": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              },
+              "fallbackDark": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+              }
+            }
+          }
+        ]
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "default",
+          "decimal",
+          "exponential",
+          "engineering",
+          "compact",
+          "significant",
+          "hex",
+          "binary",
+          "string"
+        ],
+        "default": "default",
+        "description": "How the value text is written, as on pv-label; see the README."
+      },
+      "precision": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "enum": [
+              "fromPV"
+            ]
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ],
+        "default": "fromPV"
+      },
+      "precisionFromPV": {
+        "type": "boolean",
+        "default": true,
+        "description": "false: the widget's own precision wins over the channel's."
       },
       "orientation": {
         "type": "string",
@@ -49,6 +121,14 @@
           "vertical"
         ],
         "default": "horizontal"
+      },
+      "scalePosition": {
+        "type": "string",
+        "enum": [
+          "leading",
+          "trailing"
+        ],
+        "description": "Draws a labelled scale along the slider: leading below a horizontal slider and right of a vertical one, trailing above a horizontal slider and left of a vertical one, as Qwt's slider scale positions. Absent: the slider is drawn as without it. See the README."
       },
       "foregroundColor": {
         "description": "The colour of the text and the track.",

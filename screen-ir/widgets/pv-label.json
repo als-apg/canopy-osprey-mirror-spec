@@ -1,6 +1,6 @@
 {
   "id": "pv-label",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Displays a PV value as text with optional units, formatting, and alarm coloring.",
   "supportsPv": true,
   "supportsRules": true,
@@ -67,6 +67,15 @@
         ],
         "default": "default",
         "description": "How a number is written; see the README. default and string leave the text to the channel."
+      },
+      "arrayText": {
+        "type": "string",
+        "enum": [
+          "lines",
+          "first"
+        ],
+        "default": "lines",
+        "description": "How an array of strings is shown: lines, each string on its own line; first, only the first string, as caQtDM's caLineEdit. A value that is not an array of strings ignores it. See the README."
       },
       "formatTemplate": {
         "type": "string",

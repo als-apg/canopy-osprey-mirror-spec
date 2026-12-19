@@ -1,6 +1,6 @@
 {
   "id": "pv-meter",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Analog meter indicator for a numeric PV between configured limits.",
   "supportsPv": true,
   "supportsRules": true,
@@ -36,6 +36,10 @@
           }
         ],
         "default": 100
+      },
+      "limitsFromPV": {
+        "type": "boolean",
+        "description": "true: the range is the channel's display limits when its lower limit is below its upper limit, else min to max. false: min to max. Absent: a stated min or max wins, and an end left out takes the channel's limit, as before. See the README."
       },
       "label": {
         "type": "string"

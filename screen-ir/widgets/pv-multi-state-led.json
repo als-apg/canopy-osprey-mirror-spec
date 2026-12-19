@@ -1,6 +1,6 @@
 {
   "id": "pv-multi-state-led",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "LED that shows the state its channel's value selects, each state with its own colour and label.",
   "supportsPv": true,
   "supportsRules": true,
@@ -149,6 +149,15 @@
       "gradient": {
         "type": "boolean",
         "description": "Shades the LED with a highlight. Absent, it is drawn as without it."
+      },
+      "gradientStyle": {
+        "type": "string",
+        "enum": [
+          "radial",
+          "linear"
+        ],
+        "default": "radial",
+        "description": "How gradient true shades the LED: radial, a highlight from the centre; linear, from the top-left corner to the bottom-right, as caQtDM's caLed with linearGradient. Without gradient true it changes nothing. See the README."
       },
       "foregroundColor": {
         "description": "The label's colour.",

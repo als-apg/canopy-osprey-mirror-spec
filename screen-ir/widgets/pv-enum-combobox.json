@@ -1,6 +1,6 @@
 {
   "id": "pv-enum-combobox",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Dropdown selector for a PV with enum_strings.",
   "supportsPv": true,
   "supportsRules": true,
@@ -19,6 +19,10 @@
           "type": "string"
         },
         "description": "The items offered, in order, in place of the channel's own states; choosing one writes its text. Absent or empty: the channel's states. Without pv the field shows the first item. See the README."
+      },
+      "labelItem": {
+        "type": "string",
+        "description": "A fixed first item, always shown in the field, as caQtDM's caMenu with labelDisplay. Choosing it writes nothing and selects no page; after any choice the field shows it again. Macros in it are expanded. Absent: no such item. See the README."
       },
       "searchable": {
         "type": "boolean",

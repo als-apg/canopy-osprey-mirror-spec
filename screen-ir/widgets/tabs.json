@@ -1,6 +1,6 @@
 {
   "id": "tabs",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Multi-page container. Each tab is one named pane; children are assigned to tabs by index.",
   "supportsPv": false,
   "supportsRules": true,
@@ -253,6 +253,13 @@
           "rowBar": {
             "type": "boolean",
             "description": "Draws a second tab bar, one tab per row, above the merged bar. See the README."
+          },
+          "rowTitles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "With rowBar true, row tab r is titled rowTitles[r] when that entry exists, else by the page at row r, column 0. See the README."
           }
         }
       }

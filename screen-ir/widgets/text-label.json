@@ -1,6 +1,6 @@
 {
   "id": "text-label",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Static text label with no PV binding.",
   "supportsPv": false,
   "supportsRules": true,
@@ -108,6 +108,19 @@
         ],
         "default": "middle",
         "description": "Where the text block sits in the label's box."
+      },
+      "padding": {
+        "description": "Insets the text from every edge of the box by this many authored px, or a macro string that expands to a number; align and verticalAlign apply inside the inset. Absent: the text sits where the viewer places it. See the README.",
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "\\$[({]"
+          }
+        ]
       },
       "textDirection": {
         "type": "string",

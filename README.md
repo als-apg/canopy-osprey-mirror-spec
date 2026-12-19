@@ -175,8 +175,11 @@ A screen doesn't name a font family. The viewer picks the face.
 `text-label` also takes:
 - `verticalAlign`: where the text block sits in the box: `top`, `middle` (the default) or `bottom`.
 - `wordWrap`: `true` breaks lines at spaces to fit the box's width. Default `false`: lines break only where the text has a line break.
+- `padding`: the text's inset from every edge of the box, in authored px (at least 0), as a Qt text edit's document margin; `align`, `verticalAlign` and `wordWrap` apply inside the inset. Absent, the text sits where the viewer places it.
 
 `pv-label` takes `verticalAlign` with the same values; absent, the text sits where the viewer places it.
+
+`arrayText` on a `pv-label` says how a value that is an array of strings is shown: `lines` (the default) writes each string on its own line, and `first` writes only the first string, as caQtDM's caLineEdit does. Any other value ignores it.
 
 `text-label` and `pv-label` take `textDirection`: `horizontal` (the default), `up` (the text reads bottom to top) or `down` (top to bottom). The text is turned inside the box, and `align` runs along the text.
 
@@ -188,7 +191,7 @@ Text that doesn't fit the box is cut at the box.
 
 ### Number formats
 
-`pv-label`, `pv-text-input`, `pv-spinbox`, `pv-meter` (its value text) and `pv-tank` (its scale labels) write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
+`pv-label`, `pv-text-input`, `pv-spinbox`, `pv-meter` (its value text), `pv-slider` (its value text) and `pv-tank` (its scale labels) write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
 - `decimal`: fixed decimals.
 - `exponential`: one integer digit, the decimals, `E` and the exponent (`1.23E3`, `4.5E-7`).
 - `engineering`: the same with an exponent that is a multiple of 3 (`12.3E3`). Zero is written as `exponential`.
@@ -263,6 +266,8 @@ The selected page and the trigger state belong to the screen instance, not to th
 `pageGrid` (`{ "columns": n }`, n at least 1) makes the pages a dense row-major grid on one merged tab bar, as a caQtDM double-tab container. A selection with `axis` `row` or `column` stores that coordinate and keeps the other, even when no page exists at the result. A page is shown only when (row, column) names one; while it names none, the page shown stays as it was. An operator click on page k of the bar sets (row, column) to (⌊k / columns⌋, k mod columns). `axis` `page`, or no `axis`, selects the page itself. On a `tabs` node without `pageGrid`, a selection with `axis` `row` or `column`, from `selectsPage` or `pageChannel`, is ignored: it selects no page and stores nothing.
 
 `pageGrid.rowBar` `true` draws caQtDM's caDoubleTabWidget's two bars in place of the merged one: a horizontal bar with one tab per column, which selects the column, and a vertical bar with one tab per row, which selects the row. A click on a tab sets that coordinate and keeps the other, as a selection with `axis` `column` or `row` does, and the shown page follows the rules above. Column tab c is titled by the page at row 0, column c, and row tab r by the page at row r, column 0. Absent or `false`, there is one merged bar.
+
+`pageGrid.rowTitles` (a list of strings) titles the row tabs of `rowBar`, as caDoubleTabWidget's `itemsVertical`: row tab r is titled `rowTitles[r]` when that entry exists, else by the page at row r, column 0, as above. Without `rowBar` it changes nothing.
 
 `selectsPage` on a `pv-radio-group`, `pv-enum-combobox` or `pv-button` is `{ "target": ..., "axis": ..., "offset": ..., "page": ... }`, with `target`, the id of a `tabs` node, required. Every operator activation (a click or a choice, including choosing the current item again) selects a page of `target`, at the act and before any write, confirmation or password step:
 - the page is `page` when it is stated;
@@ -363,7 +368,17 @@ A `pv-checkbox`'s `backgroundColor` fills the box itself, the base the check mar
 
 Absent, the box is drawn as without it.
 
-A `pv-radio-group`'s `buttonBorderColor` draws each button's border, in place of the viewer's own fixed button border.
+A `pv-radio-group`'s `buttonBorderColor` draws each button's border, in place of the viewer's own fixed button border. `itemsReversed` (default false) lays its items out last first, as caQtDM's caChoice with RowInverse: the first item at the bottom of a column, or at the right end of a row. Which state an item stands for, what it writes and its `selectsPage` page don't change.
+
+### Slider scale and value
+
+`scalePosition` on a `pv-slider` draws a scale along the slider, in `foregroundColor` and the widget's font, as caQtDM's caSlider does:
+- `leading`: below a horizontal slider, right of a vertical one.
+- `trailing`: above a horizontal slider, left of a vertical one.
+
+Absent, the slider is drawn as without it. The scale spans the slider's range. Its ticks are those of Qwt's linear scale engine: at most 5 major steps, each 1, 2 or 5 times a power of ten, with the two ends of the range added as major ticks, and at most 3 minor steps in each major step. A major tick is labelled with its value as C's `%g` writes it. With `showValue` true, only the two end labels are drawn.
+
+`showValue` `true` writes the value as text, in `valueColor` (absent: `foregroundColor`) and the widget's font, with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)). While the slider is dragged it shows the dragged value. On a horizontal slider it is centred above the slider with a `trailing` scale, and below it otherwise; on a vertical slider it sits at mid-height on the left. Only a stated `true` draws it: absent or `false`, no value text is drawn, and nothing is drawn before the channel has a value.
 
 ### Slider steps
 
@@ -441,6 +456,13 @@ A pair whose low limit equals its high limit collapses both of its zones to the 
 ### Meters
 
 A `pv-meter` is a dial whose needle points at its channel's value between `min` and `max`. Its arc spans `sweepAngle` degrees (1 to 360, default 180), centred on the top.
+
+`limitsFromPV` says where the range comes from, as on a `pv-tank`:
+- `true`: the channel's display limits when its lower limit is below its upper limit, else `min` to `max` (default 0 to 100). Until the channel has limits, `min` to `max`.
+- `false`: `min` to `max`, whatever the channel's limits.
+- Absent, as before: a stated `min` or `max` is that end, and an end left out is the channel's display limit when its lower limit is below its upper limit, else its default.
+
+A range whose low end isn't below its high end is 0 to 100.
 
 `scaleVisible` has no default. Absent, the dial has unlabelled ticks, as before; `true` draws ticks with numeric labels in `foregroundColor`; `false` draws no ticks and no labels. `zones` colours the scale (see [Alarm zones](#alarm-zones)).
 
@@ -535,11 +557,17 @@ How it acquires, as caQtDM's caCartesianPlot:
 
 A `pv-multi-state-led` is an LED whose colour and label come from the state its channel's value matches. `states` lists `{ "value", "label", "color" }`; the first state whose `value` equals the channel's value is shown. A value that matches no state shows `fallbackColor` (default `#ff00ff`) and `fallbackLabel` (default `Err`). Without `pv`, `severity_channels` makes it show the highest alarm severity of those channels, as Phoebus's LED does. A node with neither shows the fallback.
 
-`square` draws a square LED, otherwise round, outlined in `lineColor`; the label is drawn in `foregroundColor` and the widget's font. `gradient` `true` shades the LED with a highlight, as caQtDM's caLed with gradientEnabled; absent, it is drawn as without it.
+`square` draws a square LED, otherwise round, outlined in `lineColor`; the label is drawn in `foregroundColor` and the widget's font. `gradient` `true` shades the LED with a highlight, as caQtDM's caLed with gradientEnabled; absent, it is drawn as without it. `gradientStyle` says how, as caLed's linearGradient does:
+- `radial` (the default): from a highlight near the centre out to the LED's colour at its edge.
+- `linear`: along the diagonal, from the top-left corner of the LED's box to the bottom-right corner.
+
+Without `gradient` `true`, `gradientStyle` changes nothing.
 
 ### Button icons
 
 `icon` on a `regular-button` draws an image on the button, a file resolved as an `image-view`'s `src` is. A `regular-button` doesn't need a `label`: without one it draws no text.
+
+`showIcon` on a `related-display-button` draws caQtDM's file-open icon at the left of the button, before the label when there is one, as caQtDM's caRelatedDisplay draws it (in Menu stacking, a label that doesn't start with `-`). `false` draws no icon. Absent, the viewer draws the icon as without it.
 
 `foregroundColor` (the label) and `backgroundColor` (the face) colour a `related-display-button` and a `shell-command-button` as they colour a `regular-button`; the caQtDM front end writes them from caRelatedDisplay's and caShellCommand's foreground and background.
 
@@ -548,6 +576,8 @@ A `pv-multi-state-led` is an LED whose colour and label come from the state its 
 `pv` is optional on `pv-enum-combobox`, `pv-checkbox`, `pv-radio-group`, `pv-text-input`, `pv-spinbox`, `pv-byte-led`, `pv-tank` and `pv-meter`, as on `pv-button`. A converter writes them without one when the source widget names no channel. Such a widget is drawn as when it has never connected, and it writes nothing. A `pv-multi-state-led` needs no `pv` either; without one it is drawn as [Multi-state LEDs](#multi-state-leds) says. An `image-view` without `src` draws an empty frame.
 
 `customItems` on a `pv-enum-combobox` lists the items it offers, in order, in place of the channel's own states, as the items of a plain Qt combo box; choosing one writes its text. Empty or absent, the channel's states are offered. Without `pv`, the field shows the first item.
+
+`labelItem` (a string) on a `pv-enum-combobox` adds a fixed first item, as caQtDM's caMenu with labelDisplay; a converter writes the text caMenu shows there. Macros in it are expanded, and an empty one is an item shown blank. The field always shows `labelItem`, whatever the channel's state. Choosing it writes nothing and selects no page. Choosing any other item writes and selects as without `labelItem`, and the field then shows `labelItem` again. It isn't counted in the position a `selectsPage` reads. Absent, there is no such item.
 
 ### Macro choosers
 
@@ -676,7 +706,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 144/144 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 153/153 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
