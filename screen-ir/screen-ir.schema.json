@@ -181,7 +181,7 @@
               "anyOf": [{ "type": "number", "minimum": 0 }, { "$ref": "#/$defs/MacroString" }]
             },
             "outlineStyle": {
-              "description": "How the resting outline is drawn. solid (the default): in one colour. outset: the top and left edges in the outline colour darkened and the bottom and right edges lightened, so the box looks raised. A colour that can't be resolved draws solid.",
+              "description": "How the resting outline is drawn. solid (the default): in one colour. outset on a pv-button, regular-button, related-display-button or shell-command-button: as a Qt style-sheet outset border, the top and left edges in the outline colour lightened (150%) and the bottom and right edges in the outline colour, so the button looks raised. outset on any other widget: as caQtDM's caLineEdit frame, the top and left edges darkened (200%) and the bottom and right edges lightened (150%). A colour that can't be resolved draws solid. See the README.",
               "enum": ["solid", "outset"]
             },
             "actionsOn": {

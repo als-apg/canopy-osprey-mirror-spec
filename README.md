@@ -65,7 +65,9 @@ Hover label and outline:
 - `hoverLabelAlways`: `true` shows the `hoverLabel` on hover even in a viewer whose hover labels are switched off, for a label that is the only place its text or value appears. Default `false`.
 - `outlineColor`: a CSS color or a ColorRole, for a resting outline drawn just inside the widget's box.
 - `outlineWidth`: the outline's width in authored px, at least 0 (default 2).
-- `outlineStyle`: `solid` (the default) draws the outline in one colour. `outset` draws it as caQtDM's caLineEdit frame: the top and left edges in the outline colour darkened (200%), the bottom and right edges lightened (150%), so the box looks raised. A ColorRole is resolved to its colour first; a colour that can't be resolved is drawn `solid`.
+- `outlineStyle`: `solid` (the default) draws the outline in one colour. `outset` draws two shades of the outline colour, which depend on the widget. A ColorRole is resolved to its colour first; a colour that can't be resolved is drawn `solid`.
+  - On a `pv-button`, `regular-button`, `related-display-button` or `shell-command-button`: a Qt style-sheet `outset` border, as on caQtDM's push buttons. The top and left edges are the outline colour lightened (150%), the bottom and right edges the outline colour, so the button looks raised.
+  - On any other widget: caQtDM's caLineEdit frame. The top and left edges are the outline colour darkened (200%), the bottom and right edges lightened (150%).
 
 Hover text and hover displays:
 - `hoverText`: authored hover text, such as a Qt `toolTip` or a Phoebus tooltip. A viewer shows it on hover even when its hover details are switched off. It is separate from `hoverLabel`, which keeps its meaning. Macros in it are expanded.
