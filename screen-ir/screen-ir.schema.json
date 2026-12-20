@@ -99,7 +99,7 @@
           "additionalProperties": { "type": "string" }
         },
         "initialValue": {
-          "description": "The formula channel's value from the first frame until its first computed answer in this screen instance; never again once it has answered. It isn't an answer for write safety, and not a fallback for a lost input. In an expression that reads {prev}, it is also {prev} until the first answer.",
+          "description": "The formula channel's value from the first frame until its first answer of any kind in this screen instance: a result, a no-value, or an input without a value (the formula then has no current result, and its readers show the disconnected cue); never again once it has gone. Another error before the first answer keeps it; see the README. It isn't an answer for write safety, and not a fallback for a lost input. In an expression that reads {prev}, it is also {prev} until the first answer.",
           "type": ["number", "string"]
         },
         "periodMs": {
