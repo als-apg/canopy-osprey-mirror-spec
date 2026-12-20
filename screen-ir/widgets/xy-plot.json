@@ -42,7 +42,7 @@
                 ],
                 "format": "pv-channel"
               },
-              "description": "The viewer composes y_channels array from these channels, as a waveform-tables elementChannels. See the README."
+              "description": "The viewer composes y_channel's array from these channels, as a waveform-table's elementChannels. See the README."
             },
             "xElementChannels": {
               "type": "array",
@@ -54,7 +54,7 @@
                 ],
                 "format": "pv-channel"
               },
-              "description": "The viewer composes x_channels array from these channels, as a waveform-tables elementChannels. See the README."
+              "description": "The viewer composes x_channel's array from these channels, as a waveform-table's elementChannels. See the README."
             },
             "name": {
               "type": "string",
