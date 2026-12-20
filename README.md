@@ -271,7 +271,7 @@ The selected page and the trigger state belong to the screen instance, not to th
 
 `pageGrid.rowBar` `true` draws caQtDM's caDoubleTabWidget's two bars in place of the merged one: a horizontal bar with one tab per column, which selects the column, and a vertical bar with one tab per row, which selects the row. A click on a tab sets that coordinate and keeps the other, as a selection with `axis` `column` or `row` does, and the shown page follows the rules above. Column tab c is titled by the page at row 0, column c, and row tab r by the page at row r, column 0. Absent or `false`, there is one merged bar.
 
-`pageGrid.rowTitles` (a list of strings) titles the row tabs of `rowBar`, as caDoubleTabWidget's `itemsVertical`: row tab r is titled `rowTitles[r]` when that entry exists, else by the page at row r, column 0, as above. Without `rowBar` it changes nothing.
+`pageGrid.rowTitles` (a list of strings) titles the row tabs of `rowBar`, as caDoubleTabWidget's `itemsVertical`: row tab r is titled `rowTitles[r]` when that entry exists, else by the page at row r, column 0, as above. Leading and trailing spaces are part of the title and are drawn. Without `rowBar` it changes nothing.
 
 `selectsPage` on a `pv-radio-group`, `pv-enum-combobox` or `pv-button` is `{ "target": ..., "axis": ..., "offset": ..., "page": ... }`, with `target`, the id of a `tabs` node, required. Every operator activation (a click or a choice, including choosing the current item again) selects a page of `target`, at the act and before any write, confirmation or password step:
 - the page is `page` when it is stated;

@@ -259,7 +259,7 @@
             "items": {
               "type": "string"
             },
-            "description": "With rowBar true, row tab r is titled rowTitles[r] when that entry exists, else by the page at row r, column 0. See the README."
+            "description": "With rowBar true, row tab r is titled rowTitles[r] when that entry exists, else by the page at row r, column 0. Leading and trailing spaces are part of the title and are drawn. See the README."
           }
         }
       }
