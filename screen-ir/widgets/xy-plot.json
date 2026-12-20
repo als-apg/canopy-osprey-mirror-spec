@@ -1,6 +1,6 @@
 {
   "id": "xy-plot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Plot of curves, each a Y channel against an X channel or the sample index.",
   "supportsPv": false,
   "supportsRules": true,
@@ -31,6 +31,30 @@
               ],
               "format": "pv-channel",
               "description": "Absent or null: the curve is plotted against the sample index."
+            },
+            "yElementChannels": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "pv-channel"
+              },
+              "description": "The viewer composes y_channels array from these channels, as a waveform-tables elementChannels. See the README."
+            },
+            "xElementChannels": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "pv-channel"
+              },
+              "description": "The viewer composes x_channels array from these channels, as a waveform-tables elementChannels. See the README."
             },
             "name": {
               "type": "string",
