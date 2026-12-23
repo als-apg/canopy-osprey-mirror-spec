@@ -87,7 +87,7 @@ Alarm cue and writes:
 - `writesBlockedReason`: a sentence saying why the widget can't write. The widget refuses every write with it, on any channel including `loc://`, ahead of any other reason (writes switched off, a password) and before any password prompt. It is drawn inert with the sentence as its hover text, stages nothing, and its write actions are refused with the same sentence. A [`selectsPage`](#pages) still selects its page. An empty sentence, or one of only spaces, blocks nothing: the widget writes as if the prop were absent.
 
 Visibility:
-- `visible`: `false` hides the widget and everything in it: it isn't drawn and takes no input. Default `true`. A string, after macro expansion, is read as Phoebus reads a boolean: `false`, `no` (either case) and `0` hide, after trimming spaces; any other text, the empty one included, shows. A rule targeting `visible` binds it to live data. While such a rule has no answer, the widget is drawn as an outline only: nothing in it is drawn or takes input, and its box carries the viewer's no-value cue, the one a lost channel draws, with the reason on hover. A rule has no answer while its input channel is lost or has never connected, while its formula reports a missing input, when the evaluator refuses it or fails on it, and before its first answer after the screen opens; for a short wait after the screen opens a viewer may draw nothing instead of the outline. When the answer comes, the widget is shown or hidden as the rule says; another rule on `visible` that has answered false hides it all the same.
+- `visible`: `false` hides the widget and everything in it: it isn't drawn and takes no input. Default `true`. A string, after macro expansion, is read as Phoebus reads a boolean: `false`, `no` (either case) and `0` hide, after trimming spaces; any other text, the empty one included, shows. A rule targeting `visible` binds it to live data. While such a rule has no answer, the widget is drawn as an outline only: nothing in it is drawn or takes input, and its box is drawn with an outline of its own, not the cue a lost channel draws, with the reason on hover. A rule has no answer while its input channel is lost or has never connected, while its formula reports a missing input, when the evaluator refuses it or fails on it, and before its first answer after the screen opens; for a short wait after the screen opens a viewer may draw nothing instead of the outline. When the answer comes, the widget is shown or hidden as the rule says; another rule on `visible` that has answered false hides it all the same.
 - `opacity`: how transparent the widget is drawn, in percent: `0` (the default) is opaque, `100` invisible, as an EDM object marked invisible. A viewer clamps a value outside 0 to 100.
 
 `hoverLabelPlacement`, `outlineWidth`, `confirmWrites` and `enabled` also accept a macro string, one that contains `$(` or `${`, such as `"$(W)"`. A viewer expands it before using the value.
@@ -492,7 +492,7 @@ The value text is written with `format`, `precision` and `precisionFromPV` as on
 ### Image frames
 
 An `image-view` whose image has several frames shows one of them:
-- `frameChannel` (a `pv-channel`, or a `formula://` channel for a calc) picks the frame: its value rounded to the nearest integer, counting from 0. An index past the last frame keeps the frame shown before. A negative index, or a calc that fails, draws the box solid black with no image. While the channel is disconnected, the image shows the disconnected cue other channel widgets show. When `frameChannel` is present, `framePeriodMs` is ignored.
+- `frameChannel` (a `pv-channel`, or a `formula://` channel for a calc) picks the frame: its value rounded to the nearest integer, counting from 0. An index past the last frame keeps the frame shown before. A negative index, or a calc that fails, draws the box solid black with no image. A lost channel, or a lost input of its calc, clears the box to white with no image, as caQtDM does, under the disconnected cue other channel widgets show. When `frameChannel` is present, `framePeriodMs` is ignored.
 - `framePeriodMs` (a number, at least 0) above 0 cycles the frames, one per period, back to the first after the last. `0` shows the first frame only.
 - With neither, the file plays at its own timing, as before.
 
@@ -711,7 +711,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 153/153 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 154/154 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 
