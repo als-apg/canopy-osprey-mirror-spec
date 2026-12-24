@@ -2,6 +2,8 @@
 
 1. Every schema in the repo is a valid JSON Schema for the draft its `$schema`
    names, and names a draft the validator recognizes.
+   screen-ir/color-scheme.schema.json is checked only this way; it has no
+   conformance cases yet.
 2. Every widget definition satisfies screen-ir/widget-definition.schema.json,
    its filename equals its id, and its propSchema is a valid draft-07 schema.
 3. Every conformance case is well formed and produces its expected outcome
@@ -10,8 +12,6 @@
    propSchema, checked as plain draft-07 with nothing special-cased, which is
    what a consumer that enforces prop schemas runs. A node whose type has no
    widget definition is not checked (the screen schema leaves `type` open).
-   screen-ir/color-scheme.schema.json is checked as a schema on its own; it
-   has no conformance cases yet.
 5. Every semantic rule id in conformance/case.schema.json is documented in the
    README's rules table.
 
