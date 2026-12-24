@@ -530,7 +530,7 @@ A `strip-chart` plots each of its `traces` against a time axis that ends now and
 - `traceType`: `line` (the default), `step` (each value held until the next) or `none` (the samples without a line between them). `lineWidth` defaults to 2.
 - `visible` `false` leaves the trace out.
 
-Each of `yAxes` is `{ "title", "autoscale", "minimum", "maximum", "logScale", "grid", "visible", "color" }`. An axis with `autoscale` false (the default) spans `minimum` to `maximum`. An absent `maximum` is 100. An absent `minimum` is 0, or on a `logScale` axis, where 0 has no place, a thousandth of the high end: 0.1 to 100 with neither stated. Where the stated end and that default would give an empty or inverted axis (a `minimum` of 200 alone), the absent end follows the data. A chart without `yAxes`, or with an empty list, has one value axis, which follows its data. `grid` draws grid lines on that axis and `showGrid` on every axis. `visible` false hides the axis, not its traces. `showLegend` draws the legend.
+Each of `yAxes` is `{ "title", "autoscale", "minimum", "maximum", "logScale", "grid", "visible", "color" }`. An axis with `autoscale` false (the default) spans `minimum` to `maximum`. An absent `minimum` is 0 (on a `logScale` axis, where 0 has no place, a thousandth of the high end) and an absent `maximum` is 100, but where that default would leave the low end equal to or above the high end, the absent end follows the data instead: the high end for a `minimum` of 200 alone, the low end for a `maximum` of 0 alone. Two stated ends are kept as stated, inverted ones included. A chart without `yAxes`, or with an empty list, has one value axis, which follows its data. `grid` draws grid lines on that axis and `showGrid` on every axis. `visible` false hides the axis, not its traces. `showLegend` draws the legend.
 
 The chart's colours:
 - `backgroundColor` is the plot area, inside the axes.
@@ -545,7 +545,7 @@ The chart's colours:
 
 With neither `timeAxis` nor `xTicks`, the viewer picks the ticks and labels of the time axis.
 
-An axis's `minSource` and `maxSource` (`channel` or `stated`) say, for each end, where the axis's range comes from when its `autoscale` is false. A `channel` end is the display limit of the axis's channel, the `pv` of the first trace whose `axis` is that axis; a `stated` end, or an absent one, is `minimum` or `maximum`. When the resulting minimum equals the resulting maximum, stated ends included, the axis spans 0 to 10, as caQtDM does. The ends apply only on an axis that carries `minSource` or `maxSource`; an axis with neither spans `minimum` to `maximum`, and an axis no trace uses ignores both. Until the channel connects, a `channel` end is the stated value.
+An axis's `minSource` and `maxSource` (`channel` or `stated`) say, for each end, where the axis's range comes from when its `autoscale` is false. A `channel` end is the display limit of the axis's channel, the `pv` of the first trace whose `axis` is that axis; a `stated` end, or one whose source is absent, is `minimum` or `maximum`. When both ends are given in this way, by the channel or as stated, and are equal, the axis spans 0 to 10, as caQtDM does. An end that neither gives is absent, and the defaults above apply to it after the sources. The ends apply only on an axis that carries `minSource` or `maxSource`; an axis with neither spans `minimum` to `maximum`, and an axis no trace uses ignores both. Until the channel connects, a `channel` end is the stated value.
 
 ### XY plots
 
