@@ -166,6 +166,7 @@
               "default": false
             },
             "minimum": {
+              "description": "The low end of an axis that does not autoscale. Absent on an axis with logScale true: a thousandth of the high end, as 0 has no place there. See the README.",
               "anyOf": [
                 {
                   "type": "number"
