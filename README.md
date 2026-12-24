@@ -742,7 +742,9 @@ Don't edit copied files in an SDK. Change the spec here first. Keep a copy of [L
   - props a schema doesn't name, since the schemas are open, or any prop of a type with no definition (`pv-toggle`);
   - macro strings in string, enum or boolean props, which pass or fail as the text they are before expansion;
   - consistent key naming: `pv-slider` uses `min`/`max` while `pv-spinbox` uses `minValue`/`maxValue`.
+
   They do reject a screen-builder text label with only `label`, because `text-label` requires `text`.
+
   Conformance cases are all valid for their props: the SDK validators run them with no prop layer, so there are no invalid-prop cases.
 - **The root type and `supportsChildren` aren't enforced.** `absolute-canvas` belongs at the root and nowhere else, and only types with `supportsChildren: true` should have `children`, but no semantic rule checks either yet. A document with a `pv-label` root, or a `pv-led` with children, passes validation.
 - **Implementation results below the reference row are against the 22 cases of v0.1.0.**
