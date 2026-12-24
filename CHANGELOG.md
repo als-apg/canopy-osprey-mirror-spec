@@ -63,7 +63,7 @@ The README and the widget definitions say what the new props do, and the conform
 ### Writes
 
 - The README states the write rules of the widgets that carry caQtDM's writers (W-01 to W-59), with the terms they share: channel kind, integer text, number text, number-like text, shown value, draft and control limits.
-- No widget or action writes to a machine channel shown as not connected; a `loc://` channel stays writable. A held button whose press was sent still sends its release when its channel is lost, unless the release writes one bit.
+- No widget or action writes to a machine channel shown as not connected; a `loc://` channel stays writable. A held button whose press was sent still sends its release when its channel is lost, unless the release writes one bit or the channel denied writes before.
 - Nothing is written to a channel whose kind of value is not stated, and no control that writes one value, a drop-down with `customItems` included, writes to an array channel.
 - A decimal `pv-text-input` writes the typed text unchanged on a string channel, only one of the channel's states on an enum channel, and only number text on a numeric channel, where `0b101` and `0o17` are not numbers.
 - A `pv-slider` and a `pv-spinbox` are read-only on a string or an enum channel. A two-state toggle writes 1 and 0 on an enum channel.
