@@ -148,7 +148,7 @@
       },
       "gradient": {
         "type": "boolean",
-        "description": "Shades the LED with a highlight. Absent, it is drawn as without it."
+        "description": "true shades the LED with a highlight. Absent or false, it is one flat colour."
       },
       "gradientStyle": {
         "type": "string",

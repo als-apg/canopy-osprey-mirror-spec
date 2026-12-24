@@ -289,7 +289,7 @@ The page is selected whatever the write's outcome, including when writes are off
 
 `minValue` and `maxValue` (numbers) on a `pv-text-input` limit what an operator can enter. The pair applies only when both are present. `limitsFromPV: true` uses the channel's display limits instead; absent, it is false (unlike `pv-spinbox`, where it defaults to true). Every numeric channel is checked, integer and floating-point alike: a connected number value with no enum choices. Enum and string channels, and `loc://` and `formula://` channels, are never checked. Equal limits mean no check. An entry out of range is neither staged nor written, and the reason shows beside the field.
 
-`minSource` and `maxSource` (`channel` or `stated`) on a `pv-slider` say where each end of its range comes from. A `channel` end takes the channel's display limit when its lower and upper limits differ, and the stated value otherwise. A `stated` end takes the stated `min` or `max`. If either end is still missing, either source is absent, or the minimum is not below the maximum, the slider finds its range as it does without them.
+`minSource` and `maxSource` (`channel` or `stated`) on a `pv-slider` say where each end of its range comes from. A `channel` end takes the channel's display limit when its lower and upper limits differ, and the stated value otherwise. A `stated` end takes the stated `min` or `max`. If either end is still missing, either source is absent, or the minimum is not below the maximum, the range is `min` to `max`, an end not stated taken from the channel, or the channel's display limits when that is no range, or 0 to 100.
 
 ### Writes
 
@@ -359,7 +359,7 @@ Both:
 
 ### Three-state toggles
 
-`onValue` and `offValue` (each a number or a string) on a `pv-checkbox`, both stated, make the box a three-state toggle: unchecked, partly checked and checked. With either absent the box is as without them, whatever its `kind`. The box state is the widget's own: each readback update while connected sets it (W-26), and each click steps it, so a click after a write that left the readback unchanged steps from the stepped state.
+`onValue` and `offValue` (each a number or a string) on a `pv-checkbox`, both stated, make the box a three-state toggle: unchecked, partly checked and checked. With either absent the other has no effect, whatever the box's `kind`. The box state is the widget's own: each readback update while connected sets it (W-26), and each click steps it, so a click after a write that left the readback unchanged steps from the stepped state.
 - **W-23** A click or Space on an unchecked box writes `onValue`, and the box becomes partly checked.
 - **W-24** A click or Space on a partly checked box writes `onValue`, and the box becomes checked.
 - **W-25** A click or Space on a checked box writes `offValue`, and the box becomes unchecked.
@@ -370,23 +370,23 @@ A `pv-checkbox`'s `backgroundColor` fills the box itself, the base the check mar
 - `toggle`: as caQtDM's caToggleButton, the box and its label white on white.
 - `plain`: as a plain check box, drawn as when connected under the whole-widget disconnected cue.
 
-Absent, the box is drawn as without it.
+Absent, the viewer picks the look.
 
 A `pv-radio-group`'s `buttonBorderColor` draws each button's border, in place of the viewer's own fixed button border. `itemsReversed` (default false) lays its items out last first, as caQtDM's caChoice with RowInverse: the first item at the bottom of a column, or at the right end of a row. Which state an item stands for, what it writes and its `selectsPage` page don't change.
 
 ### Slider scale and value
 
-`scalePosition` on a `pv-slider` draws a scale along the slider, in `foregroundColor` and the widget's font, as caQtDM's caSlider does:
+`scalePosition` on a `pv-slider` draws a scale along the slider, in `foregroundColor`, as caQtDM's caSlider does:
 - `leading`: below a horizontal slider, right of a vertical one.
 - `trailing`: above a horizontal slider, left of a vertical one.
 
-Absent, the slider is drawn as without it. The scale spans the slider's range. Its ticks are those of Qwt's linear scale engine: at most 5 major steps, each 1, 2 or 5 times a power of ten, with the two ends of the range added as major ticks, and at most 3 minor steps in each major step. A major tick is labelled with its value as C's `%g` writes it. With `showValue` true, only the two end labels are drawn.
+Absent, no scale is drawn. A `pv-slider` has no font props: the viewer picks the text size of the scale and of the value. The scale spans the slider's range. Its ticks are those of Qwt's linear scale engine: at most 5 major steps, each 1, 2 or 5 times a power of ten, with the two ends of the range added as major ticks, and at most 3 minor steps in each major step. A major tick is labelled with its value as C's `%g` writes it. With `showValue` true, only the two end labels are drawn.
 
-`showValue` `true` writes the value as text, in `valueColor` (absent: `foregroundColor`) and the widget's font, with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)). While the slider is dragged it shows the dragged value. On a horizontal slider it is centred above the slider with a `trailing` scale, and below it otherwise; on a vertical slider it sits at mid-height on the left. Only a stated `true` draws it: absent or `false`, no value text is drawn, and nothing is drawn before the channel has a value.
+`showValue` `true` writes the value as text, in `valueColor` (absent: `foregroundColor`), with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)). While the slider is dragged it shows the dragged value. On a horizontal slider it is centred above the slider with a `trailing` scale, and below it otherwise; on a vertical slider it sits at mid-height on the left. Only a stated `true` draws it: absent or `false`, no value text is drawn, and nothing is drawn before the channel has a value.
 
 ### Slider steps
 
-`increment` (a number above 0) on a `pv-slider` steps it by the rules below. Absent, the slider moves as without it. Every step writes only on a scalar channel.
+`increment` (a number above 0) on a `pv-slider` steps it by the rules below. Absent, the arrow keys step by 1 and a press on the trough jumps to the pointer. Every step writes only on a scalar channel.
 - **W-27** The arrow keys along the slider (ArrowLeft and ArrowRight on a horizontal slider, ArrowUp and ArrowDown on a vertical one) step the shown value, the readback held within the slider's range, by `increment`, by 10 × `increment` with Ctrl (Cmd on macOS), with no multiplier for Shift, held within the range. They need keyboard focus, which only a click on the slider gives (never Tab) and the pointer leaving takes away. The value is written once, at key-up, with the steps since added up: readback 120 on 0 to 100, Down writes 99. A key step does not move W-28's base. Nothing is written for the other arrows, Home, End, PageUp or PageDown, without keyboard focus, or for a result equal to the shown value.
 - **W-28** A primary-button press on the trough inside the slider, off the handle, writes the base value plus `increment` toward the pointer's side of the handle, never a jump to the pointer and never snapped to a grid. The base is the last readback, moved by each trough or wheel step since (never by a key step). Then a result above the high control limit writes the high control limit, one below the low control limit the low one, and a step that crosses a display limit from inside stops at it. A base outside the range is not held within it first: readback 120 on 0 to 100, a press below the handle writes 119. One write per step. Nothing is written when the control limits are not known, for a press on the handle (W-31) or outside the slider, or for any other button.
 - **W-29** Holding the trough press repeats W-28 every 200 ms, the first time 200 ms after the press, in the direction fixed at the press, each step from the previous step's value, on past the pointer to the limit and not stopped by leaving the slider. The release ends it. While a write asks, a press makes one step only.
@@ -485,9 +485,9 @@ The value text is written with `format`, `precision` and `precisionFromPV` as on
 
 `showReferenceMarker` `true` marks `reference` (a number) on the scale.
 
-`faceFill` says what part of the dial `faceColor` fills: `sweep`, the sector the arc spans, as caQtDM's caCircularGauge, or `circle`, the whole dial circle, as caQtDM's caMeter. Absent, the face is drawn as without it.
+`faceFill` says what part of the dial `faceColor` fills: `sweep`, the sector the arc spans, as caQtDM's caCircularGauge, or `circle`, the whole dial circle, as caQtDM's caMeter. Absent, it is the sector, as `sweep`.
 
-`scalePlacement` `outside` draws the ticks outward from a smaller ring and the labels outside them, in a smaller font, as caQtDM's caCircularGauge with externalScale; `inside`, or absent, keeps the scale as without it.
+`scalePlacement` `outside` draws the ticks outward from a smaller ring and the labels outside them, in a smaller font, as caQtDM's caCircularGauge with externalScale; `inside` draws them inward from the ring. Absent, they are drawn inward too, except that with `faceFill` `circle` the whole scale sits inside the face.
 
 ### Image frames
 
@@ -531,9 +531,9 @@ The chart's colours:
 - `clockFixed`: clock-time labels, with the axis cut into exactly `xTicks` equal steps.
 - `elapsed`: plain numbers from −`timeRange` to 0, counted in `elapsedUnit` (`millisecond`, `second` or `minute`); `timeRange` stays in seconds.
 
-With neither `timeAxis` nor `xTicks`, the time axis is drawn as without them.
+With neither `timeAxis` nor `xTicks`, the viewer picks the ticks and labels of the time axis.
 
-An axis's `minSource` and `maxSource` (`channel` or `stated`) say, for each end, where the axis's range comes from when its `autoscale` is false. A `channel` end is the display limit of the axis's channel, the `pv` of the first trace whose `axis` is that axis; a `stated` end, or an absent one, is `minimum` or `maximum`. When the resulting minimum equals the resulting maximum, stated ends included, the axis spans 0 to 10, as caQtDM does. The ends apply only on an axis that carries `minSource` or `maxSource`; an axis with neither is drawn as without them, and an axis no trace uses ignores both. Until the channel connects, a `channel` end is the stated value.
+An axis's `minSource` and `maxSource` (`channel` or `stated`) say, for each end, where the axis's range comes from when its `autoscale` is false. A `channel` end is the display limit of the axis's channel, the `pv` of the first trace whose `axis` is that axis; a `stated` end, or an absent one, is `minimum` or `maximum`. When the resulting minimum equals the resulting maximum, stated ends included, the axis spans 0 to 10, as caQtDM does. The ends apply only on an axis that carries `minSource` or `maxSource`; an axis with neither spans `minimum` to `maximum`, and an axis no trace uses ignores both. Until the channel connects, a `channel` end is the stated value.
 
 ### XY plots
 
@@ -550,7 +550,7 @@ On `xAxis`, `timeScale` `true` reads the X values as milliseconds since the epoc
 
 `rangeFromChannel` `true` on an axis shows `minRange` to `maxRange` (autoscaling when neither is present) until `curves[0]` first connects, then takes that curve's channel's display limits, `x_channel`'s for `xAxis` and `y_channel`'s for a Y axis. When they are equal, absent or both 0, the axis autoscales from then on, and a later connect doesn't move it back. `minChannel` and `maxChannel` (`pv-channel`s) set one end of the axis each from their values, as they change; the other end stays where it is.
 
-The plot's colours are `backgroundColor` (the plot area), `surroundColor` (the band around it, behind the axes and title; without it, `backgroundColor`), `foregroundColor` (the axes and their labels) and `gridColor` (the grid lines, dashed; without it, as before). `showLegend` `true` draws the legend (default false).
+The plot's colours are `backgroundColor` (the plot area), `surroundColor` (the band around it, behind the axes and title; without it, `backgroundColor`), `foregroundColor` (the axes and their labels) and `gridColor` (the grid lines, dashed; without it, they take the axes' colour). `showLegend` `true` draws the legend (default false).
 
 How it acquires, as caQtDM's caCartesianPlot:
 - `triggerChannel`: the curves are redrawn only when it updates, with the latest data of each.
@@ -562,7 +562,7 @@ How it acquires, as caQtDM's caCartesianPlot:
 
 A `pv-multi-state-led` is an LED whose colour and label come from the state its channel's value matches. `states` lists `{ "value", "label", "color" }`; the first state whose `value` equals the channel's value is shown. A value that matches no state shows `fallbackColor` (default `#ff00ff`) and `fallbackLabel` (default `Err`). Without `pv`, `severity_channels` makes it show the highest alarm severity of those channels, as Phoebus's LED does. A node with neither shows the fallback.
 
-`square` draws a square LED, otherwise round, outlined in `lineColor`; the label is drawn in `foregroundColor` and the widget's font. `gradient` `true` shades the LED with a highlight, as caQtDM's caLed with gradientEnabled; absent, it is drawn as without it. `gradientStyle` says how, as caLed's linearGradient does:
+`square` draws a square LED, otherwise round, outlined in `lineColor`; the label is drawn in `foregroundColor` and the widget's font. `gradient` `true` shades the LED with a highlight, as caQtDM's caLed with gradientEnabled; absent or `false`, it is one flat colour. `gradientStyle` says how, as caLed's linearGradient does:
 - `radial` (the default): from a highlight near the centre out to the LED's colour at its edge.
 - `linear`: along the diagonal, from the top-left corner of the LED's box to the bottom-right corner.
 
@@ -572,7 +572,7 @@ Without `gradient` `true`, `gradientStyle` changes nothing.
 
 `icon` on a `regular-button` draws an image on the button, a file resolved as an `image-view`'s `src` is. A `regular-button` doesn't need a `label`: without one it draws no text.
 
-`showIcon` on a `related-display-button` draws caQtDM's file-open icon at the left of the button, before the label when there is one, as caQtDM's caRelatedDisplay draws it (in Menu stacking, a label that doesn't start with `-`). `false` draws no icon. Absent, the viewer draws the icon as without it.
+`showIcon` on a `related-display-button` draws caQtDM's file-open icon at the left of the button, before the label when there is one, as caQtDM's caRelatedDisplay draws it (in Menu stacking, a label that doesn't start with `-`). `false` draws no icon. Absent, a button with a label has no icon, and on one without a label the viewer decides.
 
 `foregroundColor` (the label) and `backgroundColor` (the face) colour a `related-display-button` and a `shell-command-button` as they colour a `regular-button`; the caQtDM front end writes them from caRelatedDisplay's and caShellCommand's foreground and background.
 

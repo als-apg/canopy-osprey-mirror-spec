@@ -549,7 +549,7 @@
         ]
       },
       "gridColor": {
-        "description": "The grid lines. Absent, they are drawn as without it.",
+        "description": "The grid lines, dashed. Absent, they take the axes' colour.",
         "anyOf": [
           {
             "type": "string"

@@ -21,7 +21,7 @@
       },
       "showIcon": {
         "type": "boolean",
-        "description": "true draws caQtDM's file-open icon at the left of the button, before the label when there is one, as caRelatedDisplay draws it; false draws none. Absent: the viewer draws the icon as without it. See the README."
+        "description": "true draws caQtDM's file-open icon at the left of the button, before the label when there is one, as caRelatedDisplay draws it; false draws none. Absent: a button with a label has no icon, and on one without a label the viewer decides. See the README."
       },
       "kind": {
         "type": "string",

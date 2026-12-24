@@ -309,7 +309,7 @@
       },
       "gaugeFormat": {
         "type": "string",
-        "description": "caQtDM's gauge template, for the scale labels (and on pv-meter the value text), printed as caQtDM's reference build prints it. Absent, the gauge prints as without it; formatTemplate keeps its meaning. See the README."
+        "description": "caQtDM's gauge template, for the scale labels (and on pv-meter the value text), printed as caQtDM's reference build prints it. Absent, formatTemplate applies, else format and precision. See the README."
       },
       "alarmSensitive": {
         "type": "boolean",

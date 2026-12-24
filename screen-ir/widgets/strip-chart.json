@@ -330,7 +330,7 @@
         ]
       },
       "surroundColor": {
-        "description": "The band around the plot area, behind the axes and title. Absent: the band is drawn as without it.",
+        "description": "The band around the plot area, behind the axes and title. Absent: the band takes backgroundColor.",
         "anyOf": [
           {
             "type": "string"
@@ -361,7 +361,7 @@
         ]
       },
       "gridColor": {
-        "description": "The grid lines. Absent, they are drawn as without it.",
+        "description": "The grid lines, dashed. Absent, they take the axes' colour.",
         "anyOf": [
           {
             "type": "string"
