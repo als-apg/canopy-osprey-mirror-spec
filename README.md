@@ -293,7 +293,7 @@ The page is selected whatever the write's outcome, including when writes are off
 
 ### Writes
 
-The widgets below carry caQtDM's writers. Each rule has an id (W-01 to W-53), and a widget writes exactly what its rule states: never another value, and nothing where the rule says nothing is written. Besides the cases a rule names, nothing is written while the widget is inert (disabled by `enabled` false, blocked by `writesBlockedReason`, or with writes off) or without write access. Inertness is read again at each gesture, at every repeat tick and at every wheel event.
+The widgets below carry caQtDM's writers. Each rule has an id (W-01 to W-54), and a widget writes exactly what its rule states: never another value, and nothing where the rule says nothing is written. Besides the cases a rule names, nothing is written while the widget is inert (disabled by `enabled` false, blocked by `writesBlockedReason`, or with writes off) or without write access. Inertness is read again at each gesture, at every repeat tick and at every wheel event.
 
 These terms have one meaning in every rule:
 - **Channel kind**: the kind of value the widget's channel reports. A **scalar channel** reports a number, a **string channel** a string, and an **enum channel** a state with its state labels. Any other kind (a waveform, a table), or no kind known (a channel that is not connected), writes nothing in every rule. The numeric writers (an entry's base reading, the digit wheel, slider steps, bit cells) write only on a scalar channel. On an enum or a string channel a widget writes nothing except where its rule states a value for that kind. A state label is never read as a number: a label `ADD` is not hex 0xADD. A scalar channel's own type (integer or floating point) is not known to the viewer: it sends the value the rule states, and the control system converts it to the record's type.
@@ -408,7 +408,7 @@ With `writesOnPress` false:
 - **W-35** Space, Enter and a mnemonic write nothing: the release write is armed only by a pointer press.
 - **W-51** A double-click writes `releaseValue` twice, as two W-33 releases, and nothing on press.
 - **W-52** A middle-button press and drag writes nothing.
-- **W-53** No other widget presses or releases the button.
+- **W-54** No other widget presses or releases the button.
 
 Bit cells:
 - **W-36** A click on a `pv-button` with `bit` b from 0 to 30 writes the last readback word with bit b flipped, in the readback's own sign. Nothing is written before the first readback, or on a channel that is not a scalar channel.
