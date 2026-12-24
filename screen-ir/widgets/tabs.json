@@ -252,7 +252,7 @@
           },
           "rowBar": {
             "type": "boolean",
-            "description": "Draws a second tab bar, one tab per row, above the merged bar. See the README."
+            "description": "true draws two bars in place of the merged one: a horizontal bar, one tab per column, and a vertical bar, one tab per row. See the README."
           },
           "rowTitles": {
             "type": "array",

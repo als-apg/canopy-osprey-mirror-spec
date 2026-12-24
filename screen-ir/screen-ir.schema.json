@@ -14,7 +14,7 @@
     "macros": { "type": "array", "items": { "$ref": "#/$defs/MacroDeclaration" } },
     "formulas": { "type": "array", "items": { "$ref": "#/$defs/FormulaDeclaration" } },
     "localChannels": {
-      "description": "loc:// channels the viewer declares when the screen starts, in the loc://<name>?type=<type>&init=<value> grammar, so each one's initial value holds before, and whether or not, any widget naming it is drawn.",
+      "description": "loc:// channels the viewer declares when the screen starts, in the loc://<name>?type=<type>&init=<value> grammar, optionally followed by &precision=<n>, so each one's initial value holds before, and whether or not, any widget naming it is drawn.",
       "type": "array",
       "items": { "type": "string", "pattern": "^loc://" }
     },

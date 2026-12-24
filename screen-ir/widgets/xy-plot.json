@@ -261,7 +261,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "The axis's name; a curve's yAxisName picks a Y axis by it."
+            "description": "The axis's name."
           },
           "orientation": {
             "type": [
