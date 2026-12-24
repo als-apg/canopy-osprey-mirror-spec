@@ -125,7 +125,7 @@
           "auto",
           "fixed"
         ],
-        "description": "auto: colours scale between the frame's minimum and maximum; fixed: between minLevel and maxLevel, or the level channels when set."
+        "description": "The two levels the colours are scaled by. auto: the frame's minimum and maximum; fixed: minLevel and maxLevel, or the level channels when set. See the README."
       },
       "minLevel": {
         "description": "Lower intensity level when levels is fixed and minLevelChannel is not set.",

@@ -269,7 +269,7 @@
           "string"
         ],
         "default": "default",
-        "description": "How the scale labels are written, as on pv-label; see the README."
+        "description": "How the scale labels and the value text are written, as on pv-label; see the README."
       },
       "precision": {
         "oneOf": [
@@ -297,7 +297,7 @@
       },
       "formatTemplate": {
         "type": "string",
-        "description": "A C-style template with exactly one conversion for the scale labels; overrides format and precision. See the README."
+        "description": "A C-style template with exactly one conversion for the scale labels and the value text; overrides format and precision. See the README."
       },
       "exponentForm": {
         "type": "string",
@@ -309,7 +309,7 @@
       },
       "gaugeFormat": {
         "type": "string",
-        "description": "caQtDM's gauge template, for the scale labels (and on pv-meter the value text), printed as caQtDM's reference build prints it. Absent, formatTemplate applies, else format and precision. See the README."
+        "description": "caQtDM's gauge template, for the scale labels and the value text, printed as caQtDM's reference build prints it. Absent, formatTemplate applies, else format and precision. See the README."
       },
       "alarmSensitive": {
         "type": "boolean",

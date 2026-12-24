@@ -331,7 +331,7 @@
             "description": "The X values are milliseconds since the epoch, labelled as local time. See the README."
           },
           "ticks": {
-            "description": "A linear or time X axis gets exactly this many equal steps. Absent, the viewer picks the ticks.",
+            "description": "A time axis is cut into this many equal parts; a linear axis is ticked at the whole multiples of its range / ticks. Absent, the viewer picks the ticks. See the README.",
             "anyOf": [
               {
                 "type": "integer",

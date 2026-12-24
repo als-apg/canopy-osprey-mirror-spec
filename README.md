@@ -87,7 +87,7 @@ Alarm cue and writes:
 - `writesBlockedReason`: a sentence saying why the widget can't write. The widget refuses every write with it, on any channel including `loc://`, ahead of any other reason (writes switched off, a password) and before any password prompt. It is drawn inert with the sentence as its hover text, stages nothing, and its write actions are refused with the same sentence. A [`selectsPage`](#pages) still selects its page. An empty sentence, or one of only spaces, blocks nothing: the widget writes as if the prop were absent.
 
 Visibility:
-- `visible`: `false` hides the widget and everything in it: it isn't drawn and takes no input. Default `true`. A string, after macro expansion, is read as Phoebus reads a boolean: `false`, `no` (either case) and `0` hide, after trimming spaces; any other text, the empty one included, shows. A rule targeting `visible` binds it to live data. While such a rule has no answer, the widget is drawn as an outline only: nothing in it is drawn or takes input, and its box is drawn with an outline of its own, not the cue a lost channel draws, with the reason on hover. A rule has no answer while its input channel is lost or has never connected, while its formula reports a missing input, when the evaluator refuses it or fails on it, and before its first answer after the screen opens; for a short wait after the screen opens a viewer may draw nothing instead of the outline. When the answer comes, the widget is shown or hidden as the rule says; another rule on `visible` that has answered false hides it all the same.
+- `visible`: `false` hides the widget and everything in it: it isn't drawn and takes no input. Default `true`. A string, after macro expansion, is read as Phoebus reads a boolean: `false`, `no` (either case) and `0` hide, after trimming spaces; any other text, the empty one included, shows. A rule targeting `visible` binds it to live data, and a string the rule gives is read in the same way. While such a rule has no answer, the widget is drawn as an outline only: nothing in it is drawn or takes input, and its box is drawn with an outline of its own, not the cue a lost channel draws, with the reason on hover. A rule has no answer while its input channel is lost or has never connected, while its formula reports a missing input, when the evaluator refuses it or fails on it, and before its first answer after the screen opens; for a short wait after the screen opens a viewer may draw nothing instead of the outline. When the answer comes, the widget is shown or hidden as the rule says; another rule on `visible` that has answered false hides it all the same.
 - `opacity`: how transparent the widget is drawn, in percent: `0` (the default) is opaque, `100` invisible, as an EDM object marked invisible. A viewer clamps a value outside 0 to 100.
 
 `hoverLabelPlacement`, `outlineWidth`, `confirmWrites`, `enabled` and `opacity` also accept a macro string, one that contains `$(` or `${`, such as `"$(W)"`. A viewer expands it before using the value.
@@ -195,7 +195,7 @@ Text that doesn't fit the box is cut at the box.
 
 ### Number formats
 
-`pv-label`, `pv-text-input`, `pv-spinbox`, `pv-meter` (its value text), `pv-slider` (its value text) and `pv-tank` (its scale labels) write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
+`pv-label`, `pv-text-input`, `pv-spinbox`, `pv-meter` (its value text), `pv-slider` (its value text) and `pv-tank` (its scale labels and value text) write a number value in their `format`, with `precision` digits. The digits are the widget's `precision` when it is set and `precisionFromPV` is `false`, else the channel's:
 - `decimal`: fixed decimals.
 - `exponential`: one integer digit, the decimals, `E` and the exponent (`1.23E3`, `4.5E-7`).
 - `engineering`: the same with an exponent that is a multiple of 3 (`12.3E3`). Zero is written as `exponential`.
@@ -213,12 +213,14 @@ They also take `exponentForm`, the form of an exponent:
 
 Without `formatTemplate` and `exponentForm`, numbers are written as the `format` list above says.
 
-`pv-tank` (its scale labels) and `pv-meter` (its value text and scale labels) also take `gaugeFormat`, caQtDM's gauge template, printed as caQtDM's reference build (Qt 6) prints a caLinearGauge, caCircularGauge, caThermo or caMeter `valueFormat`. When it is present it overrides `format`, `precision`, `formatTemplate` and `exponentForm` for those texts:
-- A template with one conversion is applied as C's `printf` applies it, with the value as a double: `%.1f` writes `12.3`, `%e` and `%g` as `printf` writes them.
+`pv-tank` and `pv-meter` (the scale labels and the value text of each) also take `gaugeFormat`, caQtDM's gauge template, printed as caQtDM's reference build (Qt 6) prints a caLinearGauge, caCircularGauge, caThermo or caMeter `valueFormat`. When it is present it overrides `format`, `precision`, `formatTemplate` and `exponentForm` for those texts:
+- A template with one conversion is applied as C's `printf` applies it, with the value as a double: `%.1f` writes `12.3`, `%e` and `%g` as `printf` writes them. An integer conversion prints the value truncated toward zero, as in `formatTemplate`: `%d` writes `12` for 12.7.
 - A template that contains `eng` is printed as that reference build prints it: the conversion before `eng` is applied and `ng` follows as text, so for 12345.6 `%.2eng` writes `1.23e+04ng`; a negative value takes one more `-` in front, `--1.23e-03ng` for −0.00123.
 - A template with no conversion writes its own text for every value.
 
-A template with more than one conversion, or an integer conversion (caQtDM passes a double), has no defined output: a viewer writes as without `gaugeFormat`. `formatTemplate` keeps its meaning above on every widget.
+A template with more than one conversion has no defined output: a viewer writes as without `gaugeFormat`. `formatTemplate` keeps its meaning above on every widget.
+
+On a caQtDM thermometer, a `pv-tank` without `scaleDivisions` on a screen converted from caQtDM, these props write only the value text, as caThermo's own format does: its scale labels are always written as `%g`.
 
 ### Bit labels
 
@@ -263,9 +265,9 @@ A `tabs` node's `tabs` are its page titles, one string per child page, in order,
 `pageChannel` on a `tabs` node is `{ "channel": ..., "trigger": ..., "initialValue": ..., "axis": ... }`, with `channel` (a `pv-channel`) and `trigger` required. The page is the channel's value truncated toward zero. Only a sample that is connected and has a finite numeric value counts: a disconnected sample, or no sample yet, neither selects a page nor updates the trigger state. `initialValue` defaults to 0.
 - `change`: at open, the page of `initialValue` is selected, and `lastInt` is `initialValue` truncated. On each value whose truncation `p` differs from `lastInt`, page `p` is selected (ignored when there is no such page), and `lastInt` becomes `p` whether or not the page exists. Operator tab clicks and `selectsPage` selections never change `lastInt`.
 - `first`: at open, the page of `initialValue` is selected, and never again.
-- `rise` and `fall`: as in a caQtDM calc, the previous value at open is `initialValue`, so a `rise` or `fall` trigger selects nothing at open. After that, a `rise` selects page 1 when the rounded previous and new values go from 0 to 1, and a `fall` selects page 0 when they go from 1 to 0. Values are rounded half away from zero.
+- `rise` and `fall`: as in a caQtDM calc, the previous value at open is `initialValue`, so a `rise` or `fall` trigger selects nothing at open. After that, a `rise` fires when the rounded previous and new values go from 0 to 1, and a `fall` when they go from 1 to 0. Values are rounded half away from zero. The page selected is the new value truncated toward zero, so a rise from 0 to 0.7 selects page 0.
 
-The selected page and the trigger state belong to the screen instance, not to the drawn container, so they survive the container, or an embedded screen holding it, being unmounted on an inactive page. A value that arrives while an embedded screen holding the container is unmounted is not seen (caQtDM keeps embedded screens alive). The page channel doesn't count toward the container's connection cue.
+The selected page of every `tabs` node, with or without a `pageChannel`, and the trigger state belong to the screen instance, not to the drawn container. So they survive the container, or an embedded screen holding it, being hidden or unmounted, for example on an inactive page. A value that arrives while an embedded screen holding the container is unmounted is not seen (caQtDM keeps embedded screens alive). The page channel doesn't count toward the container's connection cue.
 
 `pageGrid` (`{ "columns": n }`, n at least 1) makes the pages a dense row-major grid on one merged tab bar, as a caQtDM double-tab container. A selection with `axis` `row` or `column` stores that coordinate and keeps the other, even when no page exists at the result. A page is shown only when (row, column) names one; while it names none, the page shown stays as it was. An operator click on page k of the bar sets (row, column) to (⌊k / columns⌋, k mod columns). `axis` `page`, or no `axis`, selects the page itself. On a `tabs` node without `pageGrid`, a selection with `axis` `row` or `column`, from `selectsPage` or `pageChannel`, is ignored: it selects no page and stores nothing.
 
@@ -279,7 +281,7 @@ The selected page and the trigger state belong to the screen instance, not to th
 - on a `pv-enum-combobox`, the chosen position plus `offset`: the number of offered states before the chosen state, counting states with an empty label though the dropdown doesn't show them;
 - a `pv-button` selects its `page` at press, and without `page` selects nothing. A `pv-button` with no channel stated (its `pv` is optional) still selects its `page` at press.
 
-The page is selected whatever the write's outcome, including when writes are off, blocked by `writesBlockedReason`, or refused; the widget stays operable while its write is inert. No page is selected when the widget is disabled (`enabled` false), when its stated channel is disconnected, or, for a `pv-enum-combobox` or `pv-button`, when its channel reports that it is not writable. A `pv-radio-group` ignores write access, as caQtDM's does.
+The page is selected whatever the write's outcome, including when writes are off, blocked by `writesBlockedReason`, or refused; the widget stays operable while its write is inert. No page is selected when the widget is disabled (`enabled` false) or its stated channel is not connected. A channel that denies writes does not stop the selection.
 
 ### Offered states and limits
 
@@ -390,7 +392,7 @@ A `pv-radio-group`'s `buttonBorderColor` draws each button's border, in place of
 
 Absent, no scale is drawn. A `pv-slider` has no font props: the viewer picks the text size of the scale and of the value. The scale spans the slider's range. Its ticks are those of Qwt's linear scale engine: at most 5 major steps, each 1, 2 or 5 times a power of ten, with the two ends of the range added as major ticks, and at most 3 minor steps in each major step. A major tick is labelled with its value as C's `%g` writes it. With `showValue` true, only the two end labels are drawn.
 
-`showValue` `true` writes the value as text, in `valueColor` (absent: `foregroundColor`), with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)). While the slider is dragged it shows the dragged value. On a horizontal slider it is centred above the slider with a `trailing` scale, and below it otherwise; on a vertical slider it sits at mid-height on the left. Only a stated `true` draws it: absent or `false`, no value text is drawn, and nothing is drawn before the channel has a value.
+`showValue` `true` writes the value as text, in `valueColor` (absent: `foregroundColor`), with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)). While the slider is dragged it shows the dragged value. On a horizontal slider it is centred above the slider with a `trailing` scale, and below it otherwise; on a vertical slider it sits at mid-height, on the right with a `leading` scale and on the left otherwise. Only a stated `true` draws it: absent or `false`, no value text is drawn, and nothing is drawn before the channel has a value.
 
 ### Slider steps
 
@@ -443,11 +445,11 @@ The bar fills from the bottom (`orientation` `vertical`, the default) or from th
 
 `scaleVisible` (default true) draws a scale beside the bar, and `oppositeScaleVisible` (default false) another on the opposite side, in `foregroundColor` and the widget's font; `logScale` makes the scale and the fill logarithmic. The scale labels are written with `format`, `precision` and `precisionFromPV` as on `pv-label` (see [Number formats](#number-formats)), or with `formatTemplate` and `exponentForm`, which override them. `backgroundColor` fills the box.
 
-`scaleDivisions` (an integer, at least 1) cuts the scale into that many major steps, `scaleDivisions + 1` labelled ticks, and `scaleMinorDivisions` (at least 1) each major step into that many minor steps. Absent, the viewer picks the ticks. `gaugeFormat` writes the scale labels (see [Number formats](#number-formats)).
+`scaleDivisions` (an integer, at least 1) cuts the scale into that many major steps, `scaleDivisions + 1` labelled ticks, and `scaleMinorDivisions` (at least 1) each major step into that many minor steps. Absent, the viewer picks the ticks. `gaugeFormat` writes the scale labels and the value text (see [Number formats](#number-formats), also for the scale labels of a caQtDM thermometer).
 
 `barOutlineColor` draws a 1 px outline round the bar. `showReferenceMarker` `true` draws a marker across the bar at `reference`.
 
-`showValue` `true` writes the channel's value on the bar, in `foregroundColor` and the widget's font, as caQtDM's caThermo does with scaleValueEnabled.
+`showValue` `true` writes the channel's value on the bar, with the format props of the scale labels, in `foregroundColor` and the widget's font, as caQtDM's caThermo does with scaleValueEnabled.
 
 `peakDecayTime` (seconds, above 0) on a vertical bar draws a peak line, as caQtDM's caThermo with decayOption: when the value falls, a line 2 px high stays at the value it fell from, then falls toward the value by a tenth of the range every 0.9 × `peakDecayTime` seconds, and is gone once it reaches the value. It is drawn in `foregroundColor`, lightened. A horizontal bar ignores it.
 
@@ -538,8 +540,7 @@ The chart's colours:
 `gridColor` draws the grid lines dashed in that colour. Without it, the grid takes the axes' colour. `xTitle` titles the time axis. A trace's `traceType` `fill` fills between the trace and 0 in the trace's colour, as on an `xy-plot`. `showXAxis` `false` hides the time axis, its labels and its title (default `true`).
 
 `timeAxis` says how the time axis is labelled:
-- `clock`: clock-time labels, with ticks on round date intervals that move as time passes; `xTicks` is the hint for how many.
-- `clockFixed`: clock-time labels, with the axis cut into exactly `xTicks` equal steps.
+- `clock` and `clockFixed`: clock-time labels at the whole multiples of `timeRange` / `xTicks`; the ticks move with time. A viewer draws the two alike.
 - `elapsed`: plain numbers from −`timeRange` to 0, counted in `elapsedUnit` (`millisecond`, `second` or `minute`); `timeRange` stays in seconds.
 
 With neither `timeAxis` nor `xTicks`, the viewer picks the ticks and labels of the time axis.
@@ -557,7 +558,7 @@ An `xy-plot` plots each of its `curves`, a Y channel against an X channel, or ag
 
 `xAxis` and each of `yAxes` are `{ "name", "label", "minRange", "maxRange", "autoRange", "logMode", "grid", "visible" }`, with `color` on a Y axis (its line, labels and grid). An axis that doesn't autoscale spans `minRange` to `maxRange`; `minRange` above `maxRange` inverts it. `logMode` (default false) makes it logarithmic. Axes are open too.
 
-On `xAxis`, `timeScale` `true` reads the X values as milliseconds since the epoch and labels them in local time as `hh:mm:ss` over `dd-MM-yy`. `ticks` (at least 1) cuts a linear or time X axis into exactly that many equal steps; an autoscaled axis first rounds its bounds outward, as Qwt's linear autoscale does, and then cuts them. A logarithmic axis ignores `ticks`, and without it the viewer picks the ticks.
+On `xAxis`, `timeScale` `true` reads the X values as milliseconds since the epoch and labels them in local time as `hh:mm:ss` over `dd-MM-yy`. `ticks` (at least 1) sets the ticks. A time axis is cut into that many equal parts, both ends ticked. A linear axis is ticked at the whole multiples of (range / `ticks`) inside it: −30 to 30 with 5 ticks −24, −12, 0, 12 and 24. An autoscaled axis first rounds its bounds outward, as Qwt's linear autoscale does. A logarithmic axis ignores `ticks`, and without it the viewer picks the ticks.
 
 `rangeFromChannel` `true` on an axis shows `minRange` to `maxRange` (autoscaling when neither is present) until `curves[0]` first connects, then takes that curve's channel's display limits, `x_channel`'s for `xAxis` and `y_channel`'s for a Y axis. When they are equal, absent or both 0, the axis autoscales from then on, and a later connect doesn't move it back. `minChannel` and `maxChannel` (`pv-channel`s) set one end of the axis each from their values, as they change; the other end stays where it is.
 
@@ -571,7 +572,7 @@ How it acquires, as caQtDM's caCartesianPlot:
 
 ### Multi-state LEDs
 
-A `pv-multi-state-led` is an LED whose colour and label come from the state its channel's value matches. `states` lists `{ "value", "label", "color" }`; the first state whose `value` equals the channel's value is shown. A value that matches no state shows `fallbackColor` (default `#ff00ff`) and `fallbackLabel` (default `Err`). Without `pv`, `severity_channels` makes it show the highest alarm severity of those channels, as Phoebus's LED does. A node with neither shows the fallback.
+A `pv-multi-state-led` is an LED whose colour and label come from the state its channel's value matches. `states` lists `{ "value", "label", "color" }`; the first state whose `value` equals the integer part of the channel's value is shown, so 1.7 shows the state of 1. A value that matches no state shows `fallbackColor` (default `#ff00ff`) and `fallbackLabel` (default `Err`). Without `pv`, `severity_channels` makes it show the highest alarm severity of those channels, as Phoebus's LED does. A node with neither shows the fallback.
 
 `square` draws a square LED, otherwise round, outlined in `lineColor`; the label is drawn in `foregroundColor` and the widget's font. `gradient` `true` shades the LED with a highlight, as caQtDM's caLed with gradientEnabled; absent or `false`, it is one flat colour. `gradientStyle` says how, as caLed's linearGradient does:
 - `radial` (the default): from a highlight near the centre out to the LED's colour at its edge.
@@ -589,7 +590,7 @@ Without `gradient` `true`, `gradientStyle` changes nothing.
 
 ### Widgets without a channel
 
-`pv` is optional on `pv-enum-combobox`, `pv-checkbox`, `pv-radio-group`, `pv-text-input`, `pv-spinbox`, `pv-byte-led`, `pv-tank` and `pv-meter`, as on `pv-button`. A converter writes them without one when the source widget names no channel. Such a widget is drawn as when it has never connected, and it writes nothing. A `pv-multi-state-led` needs no `pv` either; without one it is drawn as [Multi-state LEDs](#multi-state-leds) says. An `image-view` without `src` draws an empty frame.
+`pv` is optional on `pv-enum-combobox`, `pv-checkbox`, `pv-radio-group`, `pv-text-input`, `pv-spinbox`, `pv-byte-led`, `pv-tank` and `pv-meter`, as on `pv-button`. A converter writes them without one when the source widget names no channel. Such a widget keeps its normal look, without the disconnected cue, and writes nothing. A `pv-multi-state-led` needs no `pv` either; without one it is drawn as [Multi-state LEDs](#multi-state-leds) says. An `image-view` without `src` draws an empty frame.
 
 `customItems` on a `pv-enum-combobox` lists the items it offers, in order, in place of the channel's own states, as the items of a plain Qt combo box; choosing one writes its text. Empty or absent, the channel's states are offered. Without `pv`, the field shows the first item.
 
@@ -622,7 +623,7 @@ A row's value:
 Without `alarmSensitive` no cell is coloured. With it, the value **and** units cells of each row take that row's alarm colour:
 - A numeric row takes its channel's severity, or, when `minValue` and `maxValue` are both stated, User limits: major outside `minValue` to `maxValue`, NO_ALARM inside, whatever the channel reports.
 - An enum or string row always takes its channel's severity.
-- NO_ALARM is green. INVALID, an unconnected channel and a lost one (`NC`) are white.
+- NO_ALARM is green, and INVALID is the viewer's purple. An unconnected or lost row's `NC` takes the table's normal text colour.
 
 The table writes nothing, and a double-click runs nothing.
 
@@ -652,7 +653,7 @@ A `live-image` draws the image held in the array channel `pv`, as caQtDM's caCam
 As a camera, `pv` carries the whole frame, `widthChannel` and `heightChannel` its size; nothing is drawn until both are above 0.
 - `encoding` says how the samples are laid out: `mono`, `mono8`, the packed `mono10p`, `mono12p` and `mono10packed`, `rgb1` to `rgb3`, the eight `bayer-*` patterns, `rgb8`, `bgr8`, `rgba8`, `bgra8` and `yuv444`, `yuv422`, `yuv411`, `yuv421`. A `yuv421` frame isn't decoded: the box shows caQtDM's "specified format not supported" panel. `packing` (`none`, `msb12`, `lsb12`, `reversed`) says how 12-bit samples are packed.
 - `colorMap` (`as-is`, `grey`, `wavelength`, `hot`, `heat`, `jet` or `custom`) colours the intensities; `custom` uses `customColors`, blended between them or, with `discreteCustomColors`, in steps.
-- `levels` `auto` scales the colours between the frame's minimum and maximum; `fixed` between `minLevel` and `maxLevel`, or the values of `minLevelChannel` and `maxLevelChannel` when they are set. A lost level channel falls back to auto.
+- `levels` gives the two levels the colours are scaled between: `auto` the frame's minimum and maximum; `fixed` `minLevel` and `maxLevel`, or the values of `minLevelChannel` and `maxLevelChannel` when they are set. A lost level channel falls back to auto. Under `as-is` and `grey` a mono frame is scaled by (maximum − minimum) without subtracting the minimum. A colour frame is scaled by its maximum alone.
 - `fit` scales the frame to the box. `simpleView` false (the default) adds zoom and the x, y and intensity readout of the pointer.
 
 A region of interest (ROI):

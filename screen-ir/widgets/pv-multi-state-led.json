@@ -72,7 +72,7 @@
             }
           }
         },
-        "description": "The value each state matches, its label and its colour."
+        "description": "The value each state matches, its label and its colour. The first state whose value equals the integer part of the channel's value is shown."
       },
       "fallbackLabel": {
         "type": "string",
