@@ -1,5 +1,5 @@
 {
-  "description": "`pv-tank` and `strip-chart` nodes as the caQtDM converter writes them today (goldens `indicators-all` and `plots-strip`).",
+  "description": "`pv-tank` and `strip-chart` nodes as the caQtDM converter writes them.",
   "valid": true,
   "screen": {
     "schemaVersion": "1.0",

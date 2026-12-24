@@ -1,5 +1,5 @@
 {
-  "description": "`pv-tank` and `strip-chart` nodes as the Phoebus converter writes them today (its `test_tank.py` and `test_stripchart.py` widgets).",
+  "description": "`pv-tank` and `strip-chart` nodes as the Phoebus converter writes them.",
   "valid": true,
   "screen": {
     "schemaVersion": "1.0",
