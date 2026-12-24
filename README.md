@@ -20,7 +20,7 @@ tools/check.py                     checks the spec against itself (run in CI)
 
 ## The Screen IR
 
-The Screen IR (*intermediate representation*) is the `*.screen.json` format. The converter turns PyDM and EDM screens into it, the screen builder edits it, and the runtime renders it.
+The Screen IR (*intermediate representation*) is the `*.screen.json` format. The converter turns PyDM, EDM, Phoebus and caQtDM screens into it, the screen builder edits it, and the runtime renders it.
 
 ### Document schema
 
@@ -168,7 +168,7 @@ A rule's `formula` may be written with or without the `formula://` prefix; eithe
 
 ### Text
 
-The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button`, `pv-byte-led`, `pv-checkbox`, `pv-spinbox`, `pv-meter` and `pv-tank`) take, beside `fontSize`:
+The widgets that draw text (`text-label`, `pv-label`, `pv-text-input`, `pv-enum-combobox`, `pv-radio-group`, `pv-button`, `regular-button`, `related-display-button`, `shell-command-button`, `pv-byte-led`, `pv-checkbox`, `pv-spinbox`, `pv-meter`, `pv-tank`, `pv-multi-state-led` and, for its title, `group-box`) take, beside `fontSize`:
 - `fontWeight`: `normal` (the default) or `bold`.
 - `fontStyle`: `normal` (the default) or `italic`.
 
