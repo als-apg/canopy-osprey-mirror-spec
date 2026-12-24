@@ -175,17 +175,17 @@ def check_rule_ids(case_schema: Any, problems: list[str]) -> None:
             )
 
 
-def prop_errors(node: Any, prop_validators: dict[str, Any], path: str = "/root") -> list[str]:
-    """Each place a node's props, or a descendant's, break its widget's propSchema, as '<pointer>: <message>'."""
+def prop_errors(node: dict[str, Any], prop_validators: dict[str, Any], path: str = "/root") -> list[str]:
+    """Each place a node's props, or a descendant's, break its widget's propSchema, as '<pointer>: <message>'.
+
+    The node comes from a screen that already satisfies the document schema.
+    """
     found: list[str] = []
-    if not isinstance(node, dict):
-        return found
-    validator = prop_validators.get(node.get("type"))
-    props = node.get("props")
-    if validator is not None and isinstance(props, dict):
-        for e in sorted(validator.iter_errors(props), key=lambda e: list(map(str, e.absolute_path))):
+    validator = prop_validators.get(node["type"])
+    if validator is not None:
+        for e in sorted(validator.iter_errors(node["props"]), key=lambda e: list(map(str, e.absolute_path))):
             found.append(f"{path}/props{pointer(e.absolute_path)}: {e.message}")
-    for c, child in enumerate(node.get("children", []) or []):
+    for c, child in enumerate(node.get("children", [])):
         found.extend(prop_errors(child, prop_validators, f"{path}/children/{c}"))
     return found
 
@@ -253,7 +253,7 @@ def check_cases(
             if expected not in actual:
                 problems.append(f"{rel}: expected error {expected} not among {actual}")
         if case["valid"]:
-            problems.extend(f"{rel}: {p}" for p in prop_errors(case["screen"].get("root"), prop_validators))
+            problems.extend(f"{rel}: {p}" for p in prop_errors(case["screen"]["root"], prop_validators))
     return len(files)
 
 
