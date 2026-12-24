@@ -293,10 +293,12 @@ The page is selected whatever the write's outcome, including when writes are off
 
 ### Writes
 
-The widgets below carry caQtDM's writers. Each rule has an id (W-01 to W-54), and a widget writes exactly what its rule states: never another value, and nothing where the rule says nothing is written. Besides the cases a rule names, nothing is written while the widget is inert (disabled by `enabled` false, blocked by `writesBlockedReason`, or with writes off) or without write access. Inertness is read again at each gesture, at every repeat tick and at every wheel event.
+The widgets below carry caQtDM's writers. Each rule has an id (W-01 to W-59), and a widget writes exactly what its rule states: never another value, and nothing where the rule says nothing is written. Besides the cases a rule names, nothing is written while the widget is inert (disabled by `enabled` false, blocked by `writesBlockedReason`, or with writes off) or without write access. Inertness is read again at each gesture, at every repeat tick and at every wheel event.
+
+A viewer refuses every new write, from any widget or action, to a machine channel it shows as not connected. A `loc://` channel stays writable, also before anything has written it. A release whose press was sent is not a new write (W-56).
 
 These terms have one meaning in every rule:
-- **Channel kind**: the kind of value the widget's channel reports. A **scalar channel** reports a number, a **string channel** a string, and an **enum channel** a state with its state labels. Any other kind (a waveform, a table), or no kind known (a channel that is not connected), writes nothing in every rule. The numeric writers (an entry's base reading, the digit wheel, slider steps, bit cells) write only on a scalar channel. On an enum or a string channel a widget writes nothing except where its rule states a value for that kind. A state label is never read as a number: a label `ADD` is not hex 0xADD. A scalar channel's own type (integer or floating point) is not known to the viewer: it sends the value the rule states, and the control system converts it to the record's type.
+- **Channel kind**: the kind of value the widget's channel reports. A **scalar channel** reports a number, a **string channel** a string, and an **enum channel** a state with its state labels. Any other kind (a waveform, a table), or no kind known (a channel that is not connected, or one whose source states no kind), writes nothing in every rule, except that W-41 and W-57 say what a button writes to a `loc://` channel nothing has written yet. The numeric writers (an entry's base reading, the spin box and the digit wheel, the slider, bit cells) write only on a scalar channel. On an enum or a string channel a widget writes nothing except where its rule states a value for that kind. A state label is never read as a number: a label `ADD` is not hex 0xADD. A scalar channel's own type (integer or floating point) is not known to the viewer: it sends the value the rule states, and the control system converts it to the record's type.
 - **Integer text**: after trimming, an optional sign and decimal digits only, within the signed 32-bit range.
 - **Number text**: after trimming, the whole text is a finite decimal number (sign, digits, an optional point and fraction, an optional exponent), or `0x` or `0X` followed by hex digits only.
 - **Number-like text**: blank text, or text that is not number text but starts, after an optional sign, with a digit or a decimal point: `0b101`, `0o17`, `12abc`, `1.5x`. It is never read as a number: where a rule reads a text as a value, number-like text writes nothing.
@@ -304,7 +306,11 @@ These terms have one meaning in every rule:
 - **Control limits**: the channel's control limits (DRVL and DRVH), known only when both are numbers and the low one is below the high one.
 - **Asks**: a write would open a dialog first: a confirmation (the deployment's, or `confirmWrites`) or a write password not yet given. A held button or trough makes one step per press while a write asks, so dialogs never queue.
 
-Keyboard: Enter and Space activate a `pv-button` as a click does. So a bit cell, bit 31 included, writes from the keyboard (W-39), and so does a button whose press writes. A button with `writesOnPress` false never writes from the keyboard (W-35).
+Keyboard: Enter and Space activate a `pv-button` as a click does. So a bit cell, bit 31 included, writes from the keyboard (W-39), and so does a button whose press writes. A push button with a `releaseValue` is the exception: it writes from the pointer only, and a key writes neither value (W-56). A button with `writesOnPress` false never writes from the keyboard (W-35). A key selects the page of a `selectsPage` on every one of them.
+
+### Decimal entries
+
+- **W-55** Enter in a `pv-text-input` without `entryBase`, or with `decimal`, writes the typed text by channel kind. A scalar channel gets number text as that number, as typed: `0xFFFFFFFF` writes 4294967295, not a signed 32-bit word. Nothing is written there for any other text (`0b101`, `0o17`, `O17`, `12abc`) or for a number outside the entry's limits; only a field with `format` `binary`, which shows its value as `0b101`, also reads that form. A string channel gets the text as typed, never a number read from its start: `12:30:00` writes `12:30:00`. An enum channel gets text equal to a trimmed state label as that label, else integer text naming a state (0 to the number of states − 1) as that number, else nothing. Enter on untouched text writes nothing.
 
 ### Entries in a base
 
@@ -319,8 +325,6 @@ Keyboard: Enter and Space activate a `pv-button` as a click does. So a bit cell,
 - **W-40** A readback that changes while a draft is typed replaces the draft with the new readback's text, so a following Enter writes what is shown (W-02, W-04).
 - **W-42** No context menu or input dialog writes.
 - **W-43** No file dialog writes, on a string channel either.
-
-Without `entryBase`, or with `decimal`, Enter on untouched text writes nothing.
 
 ### Digit wheels
 
@@ -352,10 +356,14 @@ Both:
 
 `writeOn` `apply` (with `per-digit`):
 - **W-20** The W-12, W-13, W-14 and W-44 gestures write nothing: they change the shown value, the draft, and while the widget is enabled the apply button's text turns red. An equal or out-of-range value changes nothing; without write access the gestures do not change the draft; leaving the widget keeps it.
-- **W-21** An unmodified primary click on the apply button writes the shown value at the digit scale, once: the draft, or the readback when nothing was stepped. The red mark clears on every click, whether or not it writes. Nothing is written for a value shown as `*`, a click with a modifier key, a source whose low end is above its high end, a channel that is not a scalar channel, or a channel that is not connected. The screen asks no confirmation for it (`confirmWrites` is not read); a deployment that confirms every write still confirms it.
+- **W-21** An unmodified primary click on the apply button writes the shown value at the digit scale, once: the draft, or the readback when nothing was stepped. The red mark clears on every such click while the widget is not inert, whether or not the click writes. Nothing is written for a value shown as `*`, a click with a modifier key, a source whose low end is above its high end, a channel that is not a scalar channel, or a channel that is not connected. The screen asks no confirmation for it (`confirmWrites` is not read); a deployment that confirms every write still confirms it.
 - **W-22** A readback update replaces the draft, but the red mark stays until an apply click, so a later click writes the readback.
 - **W-46** A digit wheel with `enabled` false writes nothing; a converter states it for an apply wheel whose apply button is hidden.
 - **W-47** Space or Enter on the focused apply button writes nothing.
+
+### Two-state toggles
+
+- **W-57** A click on a `pv-button` with `buttonType` `toggle`, or on a `pv-checkbox` that is not a three-state toggle, each without `bit`, writes 0 when it shows on and 1 when it shows off. It writes on a scalar channel and on an enum channel, where 0 and 1 are the numbers of the first two states. A `pv-button` also writes them to a `loc://` channel nothing has written yet.
 
 ### Three-state toggles
 
@@ -363,7 +371,7 @@ Both:
 - **W-23** A click or Space on an unchecked box writes `onValue`, and the box becomes partly checked.
 - **W-24** A click or Space on a partly checked box writes `onValue`, and the box becomes checked.
 - **W-25** A click or Space on a checked box writes `offValue`, and the box becomes unchecked.
-- **W-26** The values are trimmed, and read at the write by channel kind. A scalar channel gets a number, or integer text, as that number, and nothing for any other text. An enum or a string channel gets the value as a string, integer text included; the control system matches a state label, then a number. At each readback update, on a scalar channel the box is checked when the readback equals `onValue` as a number, unchecked when it equals `offValue`, else partly checked; on an enum channel the same against the readback's state label; on a string channel it is always partly checked.
+- **W-26** The values are trimmed, and read at the write by channel kind. A number value is read as its text. A scalar channel gets a whole number, or integer text, as that number, and nothing for any other value. An enum channel gets text equal to a state label as that label, also when it starts with a digit (`10 Hz`). Any other text on an enum channel, and any text on a string channel, goes as a string, integer text included, and nothing is written for blank text or for text that starts, after an optional sign, with a digit or a decimal point and is not integer text (`2.5`, `12abc`). The control system matches a string on an enum channel with a state label, then with a state number. When either value can't be written on the channel, the box writes nothing at all. At each readback update, on a scalar channel the box is checked when the readback equals `onValue` as a number, unchecked when it equals `offValue`, else partly checked. On an enum channel integer text is compared with the state's index and other text with its label, and `offValue` wins a tie. On a string channel the box is always partly checked.
 - **W-50** The label has no mnemonic: no Alt key combination writes.
 
 A `pv-checkbox`'s `backgroundColor` fills the box itself, the base the check mark is drawn on, as the Base colour of a Qt check box. `disconnectedStyle` says how the box is drawn while its channel is disconnected:
@@ -393,17 +401,19 @@ Absent, no scale is drawn. A `pv-slider` has no font props: the viewer picks the
 - **W-30** The mouse wheel, with no focus needed, writes W-28's base plus `increment` in the direction of the wheel's turn (up or away raises), held as in W-28, one write per wheel event. Nothing is written as in W-28, or for a turn of zero.
 - **W-31** Dragging the handle writes the value under the pointer once, at release, not snapped to `increment`.
 - **W-49** No context menu changes the increment or writes a value.
+- **W-58** A `pv-slider`, with or without `increment`, and a `pv-spinbox`, with or without `digitStepping`, write only on a scalar channel. On a string or an enum channel they are read-only.
 
 ### Button writes
 
 `writesOnPress` (boolean, default true) and `signedWord` (boolean, default false) on a `pv-button` say what a press writes and how bit 31 is written. W-40 is the text entry's rule (see [Entries in a base](#entries-in-a-base)).
 
 Press and release values, on every `pv-button`:
-- **W-41** `pressValue` and `releaseValue` are read at the write, after macro expansion. A stated value that is empty or blank writes nothing, never the default press value 1. A string channel gets the text verbatim as a string. An enum channel gets text equal to a trimmed state label as that string, else integer text naming a state (0 to the number of states − 1) as that number, else nothing. A scalar channel gets number text as that number, and nothing for number-like or other text: `0b101` and a blank write nothing. A number value is read as its text.
+- **W-41** `pressValue` and `releaseValue` are read at the write, after macro expansion. A stated value that is empty or blank writes nothing, never the default press value 1. A string channel gets the text verbatim as a string. An enum channel gets text equal to a trimmed state label as that string, else integer text naming a state (0 to the number of states − 1) as that number, else nothing. A scalar channel gets number text as that number, and nothing for number-like or other text: `0b101` and a blank write nothing. A number value is read as its text. Without `pressValue` a press writes 1, on a scalar or an enum channel. A `loc://` channel nothing has written yet reports no kind: it gets number text as that number, nothing for number-like text, and other text as a string.
+- **W-56** A push button with a `releaseValue` that W-41 reads as a value writes `pressValue` at the primary-button press and `releaseValue` when that press ends, wherever the pointer is. When the write asks, the two are asked for once and sent together. A release whose press was sent is sent also when the channel is lost while the button is held, so that the press value doesn't stay. The end of a press that sent nothing writes nothing.
 
 With `writesOnPress` false:
 - **W-32** A primary-button press writes nothing; with `releaseValue` stated it arms the release.
-- **W-33** The primary-button release that ends the armed press, wherever the pointer is, writes `releaseValue` read by W-41. Nothing is written without a press armed on this button by the same pointer, for a value that is empty or blank, for number-like text, or when the widget is inert at the press or at the release.
+- **W-33** The primary-button release that ends the armed press, wherever the pointer is, writes `releaseValue` read by W-41. Nothing is written without a press armed on this button by the same pointer, for a value that is empty or blank, for number-like text, or when the widget is inert at the press or at the release. The press sent nothing, so a channel lost while the button is held gets no release.
 - **W-34** Without `releaseValue`, neither press nor release writes.
 - **W-35** Space, Enter and a mnemonic write nothing: the release write is armed only by a pointer press.
 - **W-51** A double-click writes `releaseValue` twice, as two W-33 releases, and nothing on press.
@@ -411,10 +421,11 @@ With `writesOnPress` false:
 - **W-54** No other widget presses or releases the button.
 
 Bit cells:
-- **W-36** A click on a `pv-button` with `bit` b from 0 to 30 writes the last readback word with bit b flipped, in the readback's own sign. Nothing is written before the first readback, or on a channel that is not a scalar channel.
-- **W-37** With `bit` 31 and `signedWord`, a click while bit 31 is clear writes the word with bit 31 set, as a negative signed 32-bit value: 0 writes −2147483648, 5 writes −2147483643. Nothing is written as in W-36.
-- **W-38** With `bit` 31 and `signedWord`, a click while bit 31 is set writes the word with bit 31 cleared: −2147483648 writes 0, −2147483643 writes 5. Nothing is written as in W-36.
-- **W-39** Enter and Space activate a bit cell as a click does, bit 31 included, and write that click's W-36 to W-38 value.
+- **W-36** A click on a `pv-button` with `buttonType` `toggle` and `bit` b from 0 to 30 writes the last readback word with bit b flipped, in the readback's own sign. Nothing is written before the first readback, or on a channel that is not a scalar channel.
+- **W-37** With `buttonType` `toggle`, `bit` 31 and `signedWord`, a click while bit 31 is clear writes the word with bit 31 set, as a negative signed 32-bit value: 0 writes −2147483648, 5 writes −2147483643. Nothing is written as in W-36.
+- **W-38** With `buttonType` `toggle`, `bit` 31 and `signedWord`, a click while bit 31 is set writes the word with bit 31 cleared: −2147483648 writes 0, −2147483643 writes 5. Nothing is written as in W-36.
+- **W-39** Enter and Space activate a toggle bit cell as a click does, bit 31 included, and write that click's W-36 to W-38 value.
+- **W-59** With `buttonType` `push`, the press writes the last readback word with the bit set, or cleared when `pressValue` is 0, whatever the bit was, and a `releaseValue` sets or clears it in the same way at the release. With `bit` 31 and `signedWord` the word is written as in W-37 and W-38. Nothing is written as in W-36.
 
 ### Tanks
 
@@ -630,7 +641,7 @@ A cell's text:
 
 With `alarmSensitive` the cells take the channel's alarm colour.
 
-`editable` absent, or false, makes the table read-only: no cell can be edited and nothing is pasted. With `editable` true, committing a cell's text writes the whole array with that one element replaced, and a paste writes the clipboard's comma-separated values, filled row by row from the first cell. Typed text is read in the table's base: `hex` in base 16, `octal` in base 8, any other format in base 10. A string or enum array is never edited. The table's context menu offers "Copy Data as CSV" always, and "Paste Data as CSV" only while the table can write. A converter carries a caWaveTable that caQtDM would not write to as a table without `editable`, with its reason in `writesBlockedReason`.
+`editable` absent, or false, makes the table read-only: no cell can be edited and nothing is pasted. With `editable` true, committing a cell's text writes the whole array with that one element replaced, and a paste writes the clipboard's comma-separated values, filled row by row from the first cell. Typed text is read in the table's base: `hex` in base 16, `octal` in base 8, any other format in base 10. Text with `0x` is read in base 16 in every format but `octal`. A fraction or an exponent is taken only in a base 10 table whose readback holds a number that is not whole. A table with `format` `string` takes no edits and no paste, and a string or enum array is never edited. The table's context menu offers "Copy Data as CSV" always, and "Paste Data as CSV" only while the table can write. A converter carries a caWaveTable that caQtDM would not write to as a table without `editable`, with its reason in `writesBlockedReason`.
 
 `elementChannels` (a list, at least one entry, of `pv-channel` strings or `null`) makes the viewer compose the table's array as caQtDM's vector caCalc does. Element i is the current value of `elementChannels[i]` as a number: an enum channel's state index, a boolean as 0 or 1. It is NaN, shown `nan`, while that channel has not reported, has lost its connection or has no number (text, an array, empty), and always for a `null` entry. The array has one element per entry. Until the first member reports, the table shows no value. `pv` then names the composed array, caQtDM's soft variable, and is not subscribed. The array has no alarm severity or precision of its own, and the table writes nothing.
 
@@ -642,11 +653,11 @@ As a camera, `pv` carries the whole frame, `widthChannel` and `heightChannel` it
 - `encoding` says how the samples are laid out: `mono`, `mono8`, the packed `mono10p`, `mono12p` and `mono10packed`, `rgb1` to `rgb3`, the eight `bayer-*` patterns, `rgb8`, `bgr8`, `rgba8`, `bgra8` and `yuv444`, `yuv422`, `yuv411`, `yuv421`. A `yuv421` frame isn't decoded: the box shows caQtDM's "specified format not supported" panel. `packing` (`none`, `msb12`, `lsb12`, `reversed`) says how 12-bit samples are packed.
 - `colorMap` (`as-is`, `grey`, `wavelength`, `hot`, `heat`, `jet` or `custom`) colours the intensities; `custom` uses `customColors`, blended between them or, with `discreteCustomColors`, in steps.
 - `levels` `auto` scales the colours between the frame's minimum and maximum; `fixed` between `minLevel` and `maxLevel`, or the values of `minLevelChannel` and `maxLevelChannel` when they are set. A lost level channel falls back to auto.
-- `fit` scales the frame to the box. `simpleView` false adds zoom and the x, y and intensity readout of the pointer.
+- `fit` scales the frame to the box. `simpleView` false (the default) adds zoom and the x, y and intensity readout of the pointer.
 
 A region of interest (ROI):
 - `roiReadChannels` (`pv-channel` items, macro-expanded) give a region drawn over the image as `roiReadType` and `roiReadMarker` say. A read region is hidden while its x or y is at most 0.
-- `roiWriteChannels` and `roiWriteType` make a mouse drag write the region dragged. Only a camera with `simpleView` false writes. `roiWriteType` `corners`, `upper-left-lower-right` and `center-size` each write four channels, in image coordinates, as one write that every channel takes or none does: nothing is written while any of them is lost or not writable, or when the confirm is declined. `none` or `point`, a blank entry, or a channel count other than the type's writes nothing. The region written stays drawn with `roiWriteMarker` until the next drag. A converter writes `roiWriteType` only on a caCamera whose setup caQtDM writes, and records why on one it doesn't.
+- `roiWriteChannels` and `roiWriteType` make a mouse drag write the region dragged. A camera with `simpleView` true writes nothing. `roiWriteType` `corners`, `upper-left-lower-right` and `center-size` each write four channels, in image coordinates, as one write that every channel takes or none does: nothing is written while any of them is lost or not writable, or when the confirm is declined. `none` or `point`, a blank entry, or a channel count other than the type's writes nothing. The region written stays drawn with `roiWriteMarker` until the next drag. A converter writes `roiWriteType` only on a caCamera whose setup caQtDM writes, and records why on one it doesn't.
 
 In scan mode (`rowChannel` set), each update of `pv` is one row, placed at the row index `rowChannel` gives; a row already filled stays until the image is cleared. `newScanChannel` going to 0 clears the image for a new scan. The image is scaled between its own minimum and maximum before the levels and colour map are applied. A drag on a scan writes nothing.
 

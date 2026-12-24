@@ -62,7 +62,7 @@
           "octal",
           "string"
         ],
-        "description": "How each element is written, and the base typed text is read in. See the README."
+        "description": "How each element is written, and the base typed text is read in; a string table takes no edits. See the README."
       },
       "precision": {
         "description": "Digits after the decimal point of a double element when precisionFromPV is false.",
@@ -122,7 +122,7 @@
       },
       "editable": {
         "type": "boolean",
-        "description": "true: a cell can be edited and the table pasted into, writing the element to pv. Absent or false: the table is read-only. See the README."
+        "description": "true: a cell can be edited and the table pasted into, writing the element to pv, except with format string. Absent or false: the table is read-only. See the README."
       }
     }
   }

@@ -117,7 +117,7 @@
       },
       "simpleView": {
         "type": "boolean",
-        "description": "false adds zoom and the x, y and intensity readout of the pointer, and lets a camera write its region of interest."
+        "description": "false adds zoom and the x, y and intensity readout of the pointer, and lets a camera write its region of interest. true: neither. Absent means false."
       },
       "levels": {
         "type": "string",

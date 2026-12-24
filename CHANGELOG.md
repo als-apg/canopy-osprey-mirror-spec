@@ -52,27 +52,34 @@ The README and the widget definitions say what the new props do, and the conform
   - 1.2.0 takes `format`, `precision`, `precisionFromPV`, `showUnits`, `foregroundColor` and `backgroundColor`, and its `writeOnEnter` says that leaving the field writes nothing and shows the channel's value again.
   - 1.3.0 takes `minValue` and `maxValue` (numbers) and `limitsFromPV` (boolean, absent means false, unlike `pv-spinbox`): an entry outside the limits is neither staged nor written on a numeric channel, and the reason shows beside the field. The stated pair applies only when both are present.
   - 1.4.0 takes `fontFace`, as `pv-label`.
-  - 1.5.0 takes `entryBase` (`decimal`, the default, `octal` or `hex`), and its `format` also takes `octal`: with `octal` or `hex` the field reads typed text in that base as a signed 32-bit word, Enter on untouched text writes the shown value, and the field shows the value unpadded in that base (`O17`, `0xfffffff9`). These are the write rules W-01 to W-07, W-40, W-42 and W-43.
+  - 1.5.0 takes `entryBase` (`decimal`, the default, `octal` or `hex`), and its `format` also takes `octal`: with `octal` or `hex` the field reads typed text in that base as a signed 32-bit word, Enter on untouched text writes the shown value, and the field shows the value unpadded in that base (`O17`, `0xfffffff9`). These are the write rules W-01 to W-07, W-40, W-42 and W-43; W-55 is the decimal entry's.
   - 1.6.0 takes `fitText`, as `pv-label`.
 - `pv-spinbox`:
   - 1.1.0 takes `format`, `increment`, `buttonsOnLeft`, `fontSize`, `foregroundColor` and `backgroundColor`.
-  - 1.2.0 takes `fontWeight` and `fontStyle`, as the other text widgets; `digitStepping` (`per-digit` or `selected-digit`), a digit wheel; `integerDigits` and `decimalDigits`, fixed digits, sized from the channel when absent; `maxChannelPrecision` (0 to 18, default 4); and `writeOn` (`step`, the default, or `apply`: only the apply button writes, with no screen-requested confirmation). These are the write rules W-08 to W-22 and W-44 to W-48, and W-53.
+  - 1.2.0 takes `fontWeight` and `fontStyle`, as the other text widgets; `digitStepping` (`per-digit` or `selected-digit`), a digit wheel; `integerDigits` and `decimalDigits`, fixed digits, sized from the channel when absent; `maxChannelPrecision` (0 to 18, default 4); and `writeOn` (`step`, the default, or `apply`: only the apply button writes, with no screen-requested confirmation). These are the write rules W-08 to W-22, W-44 to W-48, W-53 and W-58.
   - 1.3.0 takes colour roles and macro numbers.
 - The Phoebus and EDM converters already write the props that `pv-label` 1.2.0, `pv-text-input` 1.2.0 and `pv-spinbox` 1.1.0 take, and viewers already read them.
-- The README states the write rules of the widgets that carry caQtDM's writers, with the terms they share: channel kind, integer text, number text, number-like text, shown value, draft and control limits.
+
+### Writes
+
+- The README states the write rules of the widgets that carry caQtDM's writers (W-01 to W-59), with the terms they share: channel kind, integer text, number text, number-like text, shown value, draft and control limits.
+- No widget or action writes to a machine channel shown as not connected; a `loc://` channel stays writable. A held button whose press was sent still sends its release when its channel is lost.
+- Nothing is written to a channel whose kind of value is not stated, and no write rule writes one value to an array channel.
+- A decimal `pv-text-input` writes the typed text unchanged on a string channel, only one of the channel's states on an enum channel, and only number text on a numeric channel, where `0b101` and `0o17` are not numbers.
+- A `pv-slider` and a `pv-spinbox` are read-only on a string or an enum channel. A two-state toggle writes 1 and 0 on an enum channel.
 
 ### Buttons and choices
 
 - `pv-button`:
   - 1.3.0 takes `bit` (the bit of the value it shows and writes, -1 for the whole value), `onImage`, `offImage` and `transparent`. The Phoebus and EDM converters already write them and viewers already read them.
   - 1.4.0 takes `selectsPage` (`target`, optional `axis`, `offset` and `page`): each operator activation selects a page of the `tabs` node `target`, before any write and whatever the write's outcome. Without `page` a button selects nothing. `pv` is no longer required, so a button with no channel can select its page.
-  - 1.5.0 takes `writesOnPress` (default true; false: a press writes nothing and a pointer press arms the release) and `signedWord` (default false; with `bit` 31 the write sends the signed 32-bit word). Every press and release value is read strictly by channel kind: an empty or blank value, or number-like text on a number channel, writes nothing. These are the write rules W-32 to W-39, W-41, W-51, W-52 and W-54.
+  - 1.5.0 takes `writesOnPress` (default true; false: a press writes nothing and a pointer press arms the release) and `signedWord` (default false; with `bit` 31 the write sends the signed 32-bit word). Every press and release value is read strictly by channel kind: an empty or blank value, or number-like text on a number channel, writes nothing. These are the write rules W-32 to W-39, W-41, W-51, W-52, W-54, W-56, W-57 and W-59.
   - 1.6.0 takes colour roles and macro numbers.
 - `regular-button` 1.2.0 takes `transparent`, `foregroundColor` and `backgroundColor`, which the Phoebus and EDM converters already write and viewers already read; 1.3.0 takes `icon`, an image on the button.
 - `related-display-button` 1.2.0 and `shell-command-button` 1.2.0 take `foregroundColor` and `backgroundColor`, which converters already wrote and viewers already read, with colour roles and macro numbers; `related-display-button` 1.3.0 takes `showIcon`.
 - `pv-checkbox`:
   - 1.1.0 takes `bit`, as `pv-button`, and `foregroundColor`, `fontSize`, `fontWeight` and `fontStyle` for its label. The Phoebus converter already writes them and viewers already read them.
-  - 1.2.0 takes `onValue` and `offValue` (a number or a string): with both stated the box is a three-state toggle that writes them, its state set by each readback. These are the write rules W-23 to W-26 and W-50.
+  - 1.2.0 takes `onValue` and `offValue` (a number or a string): with both stated the box is a three-state toggle that writes them, its state set by each readback. These are the write rules W-23 to W-26 and W-50; W-57 is the two-state box's.
   - 1.3.0 takes `backgroundColor` (the box) and `disconnectedStyle` (`toggle` or `plain`).
 - `pv-radio-group`:
   - 1.2.0 takes `variant` (`buttons` or `radio`), `items`, `itemsFromPV`, `selectedColor`, `foregroundColor` and `backgroundColor`. The Phoebus and EDM converters already write them and viewers already read them.
@@ -87,7 +94,7 @@ The README and the widget definitions say what the new props do, and the conform
 - `pv-slider`:
   - 1.1.0 takes `foregroundColor` and `backgroundColor`. The Phoebus and EDM converters already write them and viewers already read them.
   - 1.2.0 takes `minSource` and `maxSource` (`channel` or `stated`): each end of the range comes from the channel's display limits or from the stated `min` or `max`.
-  - 1.3.0 takes `increment` (a number above 0): the arrow keys, a press on the trough and the mouse wheel step by it, trough and wheel held within the channel's control limits. These are the write rules W-27 to W-31 and W-49.
+  - 1.3.0 takes `increment` (a number above 0): the arrow keys, a press on the trough and the mouse wheel step by it, trough and wheel held within the channel's control limits. These are the write rules W-27 to W-31, W-49 and W-58.
   - 1.4.0 takes colour roles and macro numbers.
   - 1.5.0 takes `scalePosition` (`leading` or `trailing`), and `valueColor`, `format`, `precision` and `precisionFromPV` for its value text. Its `showValue` defaults to false, as viewers have always drawn it: only a stated true writes the value.
 - `macro-chooser` 1.0.0 is defined: it chooses the value of one of the screen's macros from `choices`, an enum channel `pv` or typed text (`entry`), named by `macroName` or `nameChannel`, and reloads with `reloadOnChange`; `addsMissingMacro`, `valueChannel` and `indexChannel` complete caQtDM's caMacroControl.
@@ -126,7 +133,7 @@ The README and the widget definitions say what the new props do, and the conform
 
 - `pv-table` 1.0.0 is defined: a read-only table of `channels`, one row each with its name, value and units, as caQtDM's caTable; `names` gives the name-column text, `precision` and `precisionFromPV` the precision of doubles, `alarmSensitive` colours the value and units cells by severity or, with `minValue` and `maxValue`, by User limits, a lost row shows `NC`, and `columnWidths` sets the column widths. It is 1.1.0 with colour roles and macro numbers.
 - `waveform-table`:
-  - 1.0.0 is defined: it shows the elements of its array channel `pv` in a grid of cells, as caQtDM's caWaveTable: `rows`, `columns`, `rowLabels`, `columnLabels`, `alignment`, `columnWidth`, `format` (with `hex`, `octal` and `string`), `precision`, `precisionFromPV` and `alarmSensitive`. It is read-only unless `editable` is true, and then a committed cell or a paste writes the whole array.
+  - 1.0.0 is defined: it shows the elements of its array channel `pv` in a grid of cells, as caQtDM's caWaveTable: `rows`, `columns`, `rowLabels`, `columnLabels`, `alignment`, `columnWidth`, `format` (with `hex`, `octal` and `string`), `precision`, `precisionFromPV` and `alarmSensitive`. It is read-only unless `editable` is true, and then a committed cell or a paste writes the whole array, except with `format` `string`, which takes no edits.
   - 1.1.0 takes `elementChannels`, an array the viewer composes from member channels as caQtDM's vector caCalc does.
 - `live-image` 1.0.0 is defined: it draws the frame its array channel `pv` carries, as caQtDM's caCamera, from `widthChannel`, `heightChannel`, `encoding` and `packing`, coloured by `colorMap`, `customColors`, `discreteCustomColors` and `levels` (`minLevel`, `maxLevel`, `minLevelChannel`, `maxLevelChannel`), with `fit`, `simpleView` and regions of interest read (`roiReadChannels`, `roiReadType`, `roiReadMarker`) and written by a drag (`roiWriteChannels`, `roiWriteType`, `roiWriteMarker`). With `rowChannel` and `newScanChannel` it builds the image a row at a time, as caQtDM's caScan2D. It is 1.1.0 with colour roles and macro numbers.
 - `image-view`:
