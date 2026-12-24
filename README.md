@@ -530,7 +530,7 @@ A `strip-chart` plots each of its `traces` against a time axis that ends now and
 - `traceType`: `line` (the default), `step` (each value held until the next) or `none` (the samples without a line between them). `lineWidth` defaults to 2.
 - `visible` `false` leaves the trace out.
 
-Each of `yAxes` is `{ "title", "autoscale", "minimum", "maximum", "logScale", "grid", "visible", "color" }`. An axis with `autoscale` false spans `minimum` to `maximum` (default 0 to 100). `grid` draws grid lines on that axis and `showGrid` on every axis. `visible` false hides the axis, not its traces. `showLegend` draws the legend.
+Each of `yAxes` is `{ "title", "autoscale", "minimum", "maximum", "logScale", "grid", "visible", "color" }`. An axis with `autoscale` false (the default) spans `minimum` to `maximum`. An absent `maximum` is 100. An absent `minimum` is 0, or on a `logScale` axis, where 0 has no place, a thousandth of the high end: 0.1 to 100 with neither stated. A chart without `yAxes`, or with an empty list, has one value axis, which follows its data. `grid` draws grid lines on that axis and `showGrid` on every axis. `visible` false hides the axis, not its traces. `showLegend` draws the legend.
 
 The chart's colours:
 - `backgroundColor` is the plot area, inside the axes.
