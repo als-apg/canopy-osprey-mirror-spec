@@ -147,7 +147,7 @@ A formula declared by an embedded screen pauses while that embed isn't mounted, 
 
 `{prev}` and `periodMs` apply to a scalar formula (`kind` absent or `scalar`); a viewer treats another kind that carries them as not resolving. The answers are a formula channel's values as any other: read-only, and never a write.
 
-`localChannels`, next to `formulas`, is a list of `loc://` addresses in the grammar `loc://<name>?type=<type>&init=<value>`, optionally followed by `&precision=<n>`, the display precision the channel reports (without it, the channel reports none of its own, as before). A converter writes `&precision=3` on a caQtDM soft channel, whose precision caQtDM fixes at 3. The viewer declares each one when the screen starts, so its initial value holds before, and whether or not, any widget naming it is drawn.
+`localChannels`, next to `formulas`, is a list of `loc://` addresses in the grammar `loc://<name>?type=<type>&init=<value>`, optionally followed by `&precision=<n>`, the display precision the channel reports (without it, the channel reports none of its own). A converter writes `&precision=3` on a caQtDM soft channel, whose precision caQtDM fixes at 3. The viewer declares each one when the screen starts, so its initial value holds before, and whether or not, any widget naming it is drawn.
 
 ### Colour mode
 
@@ -208,10 +208,10 @@ Text that doesn't fit the box is cut at the box.
 `pv-label`, `pv-meter` and `pv-tank` also take `formatTemplate`, a C-style template. When it is present it overrides `format` and `precision`. It holds exactly one conversion, `%[-+ 0#]*[0-9]*(\.[0-9]+)?(hh|h|l|ll)?[diuoxXeEfgG]` (flags, a width, a precision, a length, and the conversion), and `%%` for a literal percent. The text around the conversion is printed as written, so for 255 `"%.1f mA"` writes `255.0 mA` and `"0x%04x"` writes `0x00ff`. An integer conversion (`d`, `i`, `u`, `o`, `x`, `X`) prints the value truncated toward zero; on an enum channel the value is the state index. A template that doesn't parse, with no conversion, two, or an unknown one, is ignored, and the widget writes as if it were absent.
 
 They also take `exponentForm`, the form of an exponent:
-- `short` writes today's `1.23E3`: an upper-case `E` and the exponent's digits, with a sign only when it is negative. A viewer treats any value other than `printf` as `short`.
+- `short` (the default) writes `1.23E3`: an upper-case `E` and the exponent's digits, with a sign only when it is negative. A viewer treats any value other than `printf` as `short`.
 - `printf` writes as C's `printf` and caQtDM do: a lower-case `e`, a sign and at least two digits (`1.23e+03`). Under it `engineering` follows caQtDM's engineering form, and `compact` writes zero as a `decimal`.
 
-No `format` value changes meaning: a screen without `formatTemplate` and `exponentForm` writes its numbers as before.
+Without `formatTemplate` and `exponentForm`, numbers are written as the `format` list above says.
 
 `pv-tank` (its scale labels) and `pv-meter` (its value text and scale labels) also take `gaugeFormat`, caQtDM's gauge template, printed as caQtDM's reference build (Qt 6) prints a caLinearGauge, caCircularGauge, caThermo or caMeter `valueFormat`. When it is present it overrides `format`, `precision`, `formatTemplate` and `exponentForm` for those texts:
 - A template with one conversion is applied as C's `printf` applies it, with the value as a double: `%.1f` writes `12.3`, `%e` and `%g` as `printf` writes them.
@@ -320,7 +320,7 @@ Keyboard: Enter and Space activate a `pv-button` as a click does. So a bit cell,
 - **W-42** No context menu or input dialog writes.
 - **W-43** No file dialog writes, on a string channel either.
 
-Without `entryBase`, or with `decimal`, Enter on untouched text writes nothing, as before.
+Without `entryBase`, or with `decimal`, Enter on untouched text writes nothing.
 
 ### Digit wheels
 
@@ -464,11 +464,11 @@ A `pv-meter` is a dial whose needle points at its channel's value between `min` 
 `limitsFromPV` says where the range comes from, as on a `pv-tank`:
 - `true`: the channel's display limits when its lower limit is below its upper limit, else `min` to `max` (default 0 to 100). Until the channel has limits, `min` to `max`.
 - `false`: `min` to `max`, whatever the channel's limits.
-- Absent, as before: a stated `min` or `max` is that end, and an end left out is the channel's display limit when its lower limit is below its upper limit, else its default.
+- Absent: a stated `min` or `max` is that end, and an end left out is the channel's display limit when its lower limit is below its upper limit, else its default.
 
 A range whose low end isn't below its high end is 0 to 100.
 
-`scaleVisible` has no default. Absent, the dial has unlabelled ticks, as before; `true` draws ticks with numeric labels in `foregroundColor`; `false` draws no ticks and no labels. `zones` colours the scale (see [Alarm zones](#alarm-zones)).
+`scaleVisible` has no default. Absent, the dial has unlabelled ticks; `true` draws ticks with numeric labels in `foregroundColor`; `false` draws no ticks and no labels. `zones` colours the scale (see [Alarm zones](#alarm-zones)).
 
 Its colours:
 - `backgroundColor` fills the box, the surround around the dial.
@@ -494,7 +494,7 @@ The value text is written with `format`, `precision` and `precisionFromPV` as on
 An `image-view` whose image has several frames shows one of them:
 - `frameChannel` (a `pv-channel`, or a `formula://` channel for a calc) picks the frame: its value rounded to the nearest integer, counting from 0. An index past the last frame keeps the frame shown before. A negative index, or a calc that fails, draws the box solid black with no image. A lost channel, or a lost input of its calc, clears the box to white with no image, as caQtDM does, under the disconnected cue other channel widgets show. When `frameChannel` is present, `framePeriodMs` is ignored.
 - `framePeriodMs` (a number, at least 0) above 0 cycles the frames, one per period, back to the first after the last. `0` shows the first frame only.
-- With neither, the file plays at its own timing, as before.
+- With neither, the file plays at its own timing.
 
 A single-frame image looks the same with either field.
 
@@ -524,7 +524,7 @@ The chart's colours:
 - `surroundColor` fills the band around the plot area, behind the axes and the title. Without it, the band is drawn in `backgroundColor` too.
 - `foregroundColor` is the axes and their labels, and an axis's `color` overrides it for that axis.
 
-`gridColor` draws the grid lines dashed in that colour. Without it, the grid takes the axes' colour as before. `xTitle` titles the time axis. A trace's `traceType` `fill` fills between the trace and 0 in the trace's colour, as on an `xy-plot`. `showXAxis` `false` hides the time axis, its labels and its title (default `true`).
+`gridColor` draws the grid lines dashed in that colour. Without it, the grid takes the axes' colour. `xTitle` titles the time axis. A trace's `traceType` `fill` fills between the trace and 0 in the trace's colour, as on an `xy-plot`. `showXAxis` `false` hides the time axis, its labels and its title (default `true`).
 
 `timeAxis` says how the time axis is labelled:
 - `clock`: clock-time labels, with ticks on round date intervals that move as time passes; `xTicks` is the hint for how many.
