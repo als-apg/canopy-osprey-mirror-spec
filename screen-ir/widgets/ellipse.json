@@ -97,12 +97,10 @@
         ]
       },
       "opacity": {
-        "description": "Transparency percent; 100 = fully transparent (carries EDM's 'invisible' flag).",
+        "description": "Transparency percent; 100 = fully transparent (carries EDM's 'invisible' flag). A value outside 0 to 100 is clamped.",
         "anyOf": [
           {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
+            "type": "number"
           },
           {
             "type": "string",

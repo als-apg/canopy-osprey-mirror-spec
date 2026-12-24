@@ -90,7 +90,7 @@ Visibility:
 - `visible`: `false` hides the widget and everything in it: it isn't drawn and takes no input. Default `true`. A string, after macro expansion, is read as Phoebus reads a boolean: `false`, `no` (either case) and `0` hide, after trimming spaces; any other text, the empty one included, shows. A rule targeting `visible` binds it to live data. While such a rule has no answer, the widget is drawn as an outline only: nothing in it is drawn or takes input, and its box is drawn with an outline of its own, not the cue a lost channel draws, with the reason on hover. A rule has no answer while its input channel is lost or has never connected, while its formula reports a missing input, when the evaluator refuses it or fails on it, and before its first answer after the screen opens; for a short wait after the screen opens a viewer may draw nothing instead of the outline. When the answer comes, the widget is shown or hidden as the rule says; another rule on `visible` that has answered false hides it all the same.
 - `opacity`: how transparent the widget is drawn, in percent: `0` (the default) is opaque, `100` invisible, as an EDM object marked invisible. A viewer clamps a value outside 0 to 100.
 
-`hoverLabelPlacement`, `outlineWidth`, `confirmWrites` and `enabled` also accept a macro string, one that contains `$(` or `${`, such as `"$(W)"`. A viewer expands it before using the value.
+`hoverLabelPlacement`, `outlineWidth`, `confirmWrites`, `enabled` and `opacity` also accept a macro string, one that contains `$(` or `${`, such as `"$(W)"`. A viewer expands it before using the value.
 
 `props.actions` is reserved for the list of actions a widget runs, in order, on a click (or offers in its right-click menu, with `actionsOn` `menu`). Each action has a `type`:
 - `open_display`: `file`, `target` (`replace`, `tab` or `window`), and optional `macros`, an object of strings passed to the opened screen;
@@ -711,7 +711,7 @@ Each invalid case breaks exactly one rule. Schema-error locations were chosen to
 
 | Implementation | Result | Notes |
 |---|---|---|
-| `tools/check.py` (reference) | Level 2, 154/154 | Also checks every node's props against its widget's `propSchema` |
+| `tools/check.py` (reference) | Level 2, 156/156 | Also checks every node's props against its widget's `propSchema` |
 | `@slaclab/canopy-screen-ir` `validate()` | Level 1, 22/22 | Schema error paths match. Semantic errors are returned as plain strings without a rule id or path |
 | `pydm-converter-tool` `validate_screen_json` | 16/22 | Schema only: it accepts the six semantically invalid cases, so the converter can emit screens that `validate()` rejects |
 

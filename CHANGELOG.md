@@ -2,18 +2,18 @@
 
 ## 0.4.0
 
-The README and the widget definitions say what the new props do, and the conformance cases (154, from 49 in 0.3.0) use them. A screen that doesn't state a new prop draws as it did.
+The README and the widget definitions say what the new props do, and the conformance cases (156, from 49 in 0.3.0) use them. A screen that doesn't state a new prop draws as it did.
 
 ### Every widget
 
-- `visible` (a boolean, or a string read as Phoebus reads a boolean: `false`, `no` and `0` hide; default true) and `opacity` (transparency in percent, 0 to 100, default 0) are typed. Converters already write them (`visible` the Phoebus converter, `opacity` the EDM converter for an invisible object) and viewers already read them. A widget whose `visible` rule has no answer is drawn as an outline only, which is not the cue of a lost channel, with the reason on hover; nothing in it is drawn or takes input.
+- `visible` (a boolean, or a string read as Phoebus reads a boolean: `false`, `no` and `0` hide; default true) and `opacity` (transparency in percent, default 0; a number or a macro string, a value outside 0 to 100 clamped) are typed. Converters already write them (`visible` the Phoebus converter, `opacity` the EDM converter for an invisible object) and viewers already read them. A widget whose `visible` rule has no answer is drawn as an outline only, which is not the cue of a lost channel, with the reason on hover; nothing in it is drawn or takes input.
 - `writesBlockedReason` (string) is typed: the widget refuses every write, and its write actions, with this sentence, ahead of any other reason, while a `selectsPage` still selects its page. An empty or blank one blocks nothing.
 - `outlineStyle` (`solid`, the default, or `outset`) is typed: `outset` draws the resting outline as caQtDM's caLineEdit frame, the top and left edges darkened and the bottom and right lightened. On a `pv-button`, `regular-button`, `related-display-button` or `shell-command-button` it is a Qt style-sheet outset border instead, the top and left edges lightened and the bottom and right in the outline colour. A colour that can't be resolved draws `solid`.
 - `hoverText` (string) and `hoverShowsChannels` (boolean) are typed: `hoverText` is authored hover text, shown even with the viewer's hover details off and separate from `hoverLabel`; `hoverShowsChannels` shows on hover the macro-expanded names of the channels the widget and its `visible` rule read, with `hoverText` after them.
 - `hoverDisplay` (`file`, optional `macros` and `delayMs`) is typed: while the pointer is over the widget, the screen `file` is drawn next to the pointer, follows it and takes no input.
 - `props.actions` takes `reload_display` (re-reads the hosting screen with its current macros and starts it fresh), `print_display` (prints the hosting screen) and `maximize_display` (optional `fullScreen`: the hosting screen's window or tile maximized, or full screen). The README lists them; the schema doesn't check the list.
 - Every widget's `propSchema` is enforced: `tools/check.py` checks each node of each valid conformance case against its type's schema as plain draft-07, with nothing special-cased.
-- So that every screen the caQtDM, PyDM, Phoebus and EDM converters write passes, every colour prop of every definition, nested ones included (`curves[].color`, `states[].color`, `yAxes[].color`, `customColors[]`), takes a colour string or a ColorRole, and every number or integer prop, nested ones included, also takes a macro string. Definitions that change only in this way are `absolute-canvas` 1.2.0, `arc` 1.1.0 and `pv-progress-bar` 1.1.0. The others are named with their widgets below.
+- So that every screen the caQtDM, PyDM, Phoebus and EDM converters write passes, every colour prop of every definition, nested ones included (`curves[].color`, `states[].color`, `yAxes[].color`, `customColors[]`), takes a colour string or a ColorRole, and every number or integer prop, nested ones included, also takes a macro string. Definitions that change only in this way are `absolute-canvas` 1.2.0 and `pv-progress-bar` 1.1.0. The others are named with their widgets below.
 - `pv` is no longer required on `pv-enum-combobox`, `pv-checkbox`, `pv-radio-group`, `pv-text-input`, `pv-spinbox`, `pv-byte-led`, `pv-button`, `pv-tank` or `pv-meter`, nor `numBits` on `pv-byte-led` (default 8), `label` on `regular-button`, `src` on `image-view` or `tabs` on `tabs`: a converter writes them without these keys, and viewers draw them.
 
 ### Screens, macros and formulas
@@ -133,6 +133,7 @@ The README and the widget definitions say what the new props do, and the conform
   - 1.1.0 takes `frameChannel` (a `pv-channel` whose value, rounded, picks the frame of a multi-frame image; when the channel is lost, the box is cleared to white) and `framePeriodMs` (the frames cycle at that period; 0 shows the first frame), and its `supportsPv` is true.
   - 1.2.0 takes `stretchMode` (`none`, `fit`, `fill` or `stretch`), which converters already wrote and viewers already read, with colour roles and macro numbers.
 - `image-view`, `rectangle`, `ellipse`, `polygon` and `line` 1.1.0 take `contentRotation`, degrees clockwise that turn the drawing inside its unchanged box. The four shapes are 1.2.0 with colour roles and macro numbers.
+- `opacity` on `arc` 1.1.0, `rectangle`, `ellipse`, `polygon` and `line` 1.2.0 takes any number, no longer only 0 to 100: a viewer clamps it. `arc` 1.1.0 also takes colour roles and macro numbers.
 
 ## 0.3.0
 
