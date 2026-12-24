@@ -166,7 +166,7 @@
               "default": false
             },
             "minimum": {
-              "description": "The low end of an axis that does not autoscale. Absent on an axis with logScale true: a thousandth of the high end, as 0 has no place there. See the README.",
+              "description": "The low end of an axis that does not autoscale. Absent on an axis with logScale true: a thousandth of the high end, as 0 has no place there. Absent where the default is not below the stated maximum: the low end follows the data. See the README.",
               "anyOf": [
                 {
                   "type": "number"
@@ -179,6 +179,7 @@
               "default": 0
             },
             "maximum": {
+              "description": "The high end of an axis that does not autoscale. Absent where the default is not above the stated minimum: the high end follows the data. See the README.",
               "anyOf": [
                 {
                   "type": "number"
