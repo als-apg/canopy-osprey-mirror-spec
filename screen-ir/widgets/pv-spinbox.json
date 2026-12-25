@@ -199,7 +199,7 @@
         "description": "Draws a digit wheel. per-digit: an up and a down button per digit; selected-digit: one pair of buttons stepping the selected digit. Absent: the spin box with increment. See the README."
       },
       "integerDigits": {
-        "description": "With digitStepping: the digits before the point, fixed. Absent: sized from the channel.",
+        "description": "With digitStepping: the digits before the point, fixed. Absent: sized from the channel. Without digitStepping: the spin box writes only what the digits can show. See the README.",
         "anyOf": [
           {
             "type": "integer",
@@ -212,7 +212,7 @@
         ]
       },
       "decimalDigits": {
-        "description": "With digitStepping: the digits after the point, fixed. Absent: the channel's precision, at most maxChannelPrecision.",
+        "description": "With digitStepping or integerDigits: the digits after the point, fixed. Absent: the channel's precision, at most maxChannelPrecision.",
         "anyOf": [
           {
             "type": "integer",
@@ -225,7 +225,7 @@
         ]
       },
       "maxChannelPrecision": {
-        "description": "With digitStepping and no decimalDigits: the most decimals the channel's precision gives.",
+        "description": "With digitStepping or integerDigits, and no decimalDigits: the most decimals the channel's precision gives.",
         "anyOf": [
           {
             "type": "integer",
