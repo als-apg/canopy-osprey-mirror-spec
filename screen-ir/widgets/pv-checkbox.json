@@ -75,7 +75,7 @@
         ]
       },
       "backgroundColor": {
-        "description": "The box's own fill, the base the check mark is drawn on.",
+        "description": "Fills the whole widget, behind the box and its label.",
         "anyOf": [
           {
             "type": "string"

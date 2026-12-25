@@ -55,7 +55,7 @@
       "indexChannel": {
         "type": "string",
         "format": "pv-channel",
-        "description": "Each change of this channel's value i, after the first value it delivers, selects choices[i]."
+        "description": "Each change of this channel's value i, after the first value it delivers, selects entry i of the list as shown, counted from 0: choices, or the channel's states with entry channel, then the appended entry. An index outside the list does nothing."
       }
     }
   }

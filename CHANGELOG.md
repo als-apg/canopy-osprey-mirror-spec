@@ -80,7 +80,7 @@ The README and the widget definitions say what the new props do, and the conform
 - `pv-checkbox`:
   - 1.1.0 takes `bit`, as `pv-button`, and `foregroundColor`, `fontSize`, `fontWeight` and `fontStyle` for its label. The Phoebus converter already writes them and viewers already read them.
   - 1.2.0 takes `onValue` and `offValue` (a number or a string): with both stated the box is a three-state toggle that writes them, its state set by each readback. These are the write rules W-23 to W-26 and W-50; W-57 is the two-state box's, and W-61 the box's with `bit`.
-  - 1.3.0 takes `backgroundColor` (the box) and `disconnectedStyle` (`toggle` or `plain`).
+  - 1.3.0 takes `backgroundColor` (behind the box and its label) and `disconnectedStyle` (`toggle` or `plain`).
 - `pv-radio-group`:
   - 1.2.0 takes `variant` (`buttons` or `radio`), `items`, `itemsFromPV`, `selectedColor`, `foregroundColor` and `backgroundColor`. The Phoebus and EDM converters already write them and viewers already read them.
   - 1.3.0 takes `selectsPage`, as `pv-button`, and `firstState` and `lastState` (integers): only channel states in that range are offered and written, and a channel state outside it selects no item.
