@@ -367,7 +367,7 @@ Both:
 ### Two-state toggles
 
 - **W-57** A click on a `pv-button` with `buttonType` `toggle`, or on a `pv-checkbox` that is not a three-state toggle, each without `bit`, writes 0 when it shows on and 1 when it shows off. It writes on a scalar channel and on an enum channel, where 0 and 1 are the numbers of the first two states. A `pv-button` also writes them to a `loc://` channel nothing has written yet. A `pv-button` shows the state of its `readbackPV`; a toggle that states none always shows off, so each click writes 1. A toggle whose separate `readbackPV` is not connected is inert, because the current state is not known; a `loc://` readback nothing has written yet shows off instead.
-- **W-61** A click on a `pv-checkbox` with `bit` that is not a three-state toggle writes the last readback word with that bit set when the box shows unchecked, and cleared when it shows checked, in the readback's own sign. Nothing is written before a machine channel's first readback. A `loc://` channel nothing has written yet reads as 0.
+- **W-61** A click on a `pv-checkbox` with `bit` that is not a three-state toggle writes the last readback word with that bit set when the box shows unchecked, and cleared when it shows checked, in the readback's own sign. Nothing is written before a machine channel's first readback. Nothing is written either when the readback, cut to its whole part, is below −2^31 or above 2^32 − 1. A `loc://` channel nothing has written yet reads as 0.
 
 ### Three-state toggles
 
@@ -431,7 +431,7 @@ With `writesOnPress` false:
 - **W-54** No other widget presses or releases the button.
 
 Bit cells:
-- **W-36** A click on a `pv-button` with `buttonType` `toggle` and `bit` b from 0 to 31 (31 with `signedWord` is W-37 and W-38) writes the last readback word with bit b flipped, in the readback's own sign, or as a signed 32-bit value with `signedWord`: 0 with bit 31 writes 2147483648. Nothing is written before a machine channel's first readback, or on a channel that is not a scalar channel. A `loc://` channel nothing has written yet reads as 0.
+- **W-36** A click on a `pv-button` with `buttonType` `toggle` and `bit` b from 0 to 31 (31 with `signedWord` is W-37 and W-38) writes the last readback word with bit b flipped, in the readback's own sign, or as a signed 32-bit value with `signedWord`: 0 with bit 31 writes 2147483648. Nothing is written before a machine channel's first readback, or on a channel that is not a scalar channel. Nothing is written either when the readback, cut to its whole part, is below −2^31 or above 2^32 − 1. A `loc://` channel nothing has written yet reads as 0.
 - **W-37** With `buttonType` `toggle`, `bit` 31 and `signedWord`, a click while bit 31 is clear writes the word with bit 31 set, as a negative signed 32-bit value: 0 writes −2147483648, 5 writes −2147483643. Nothing is written as in W-36.
 - **W-38** With `buttonType` `toggle`, `bit` 31 and `signedWord`, a click while bit 31 is set writes the word with bit 31 cleared: −2147483648 writes 0, −2147483643 writes 5. Nothing is written as in W-36.
 - **W-39** Enter and Space activate a toggle bit cell as a click does, bit 31 included, and write that click's W-36 to W-38 value.
