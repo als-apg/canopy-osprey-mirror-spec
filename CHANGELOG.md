@@ -62,7 +62,7 @@ The README and the widget definitions say what the new props do, and the conform
 
 ### Writes
 
-- The README states the write rules of the widgets that carry caQtDM's writers (W-01 to W-59), with the terms they share: channel kind, integer text, number text, number-like text, shown value, draft and control limits.
+- The README states the write rules of the widgets that carry caQtDM's writers (W-01 to W-61), with the terms they share: channel kind, integer text, number text, number-like text, shown value, draft and control limits.
 - No widget or action writes to a machine channel shown as not connected; a `loc://` channel stays writable. A held button whose press was sent still sends its release when its channel is lost, unless the release writes one bit or the channel denied writes before.
 - Nothing is written to a channel whose kind of value is not stated, and no control that writes one value, a drop-down with `customItems` included, writes to an array channel.
 - A decimal `pv-text-input` writes the typed text unchanged on a string channel, only one of the channel's states on an enum channel, and only number text on a numeric channel, where `0b101` and `0o17` are not numbers.
@@ -73,13 +73,13 @@ The README and the widget definitions say what the new props do, and the conform
 - `pv-button`:
   - 1.3.0 takes `bit` (the bit of the value it shows and writes, -1 for the whole value), `onImage`, `offImage` and `transparent`. The Phoebus and EDM converters already write them and viewers already read them.
   - 1.4.0 takes `selectsPage` (`target`, optional `axis`, `offset` and `page`): each operator activation selects a page of the `tabs` node `target`, before any write and whatever the write's outcome. Without `page` a button selects nothing. `pv` is no longer required, so a button with no channel can select its page.
-  - 1.5.0 takes `writesOnPress` (default true; false: a press writes nothing and a pointer press arms the release) and `signedWord` (default false; with `bit` 31 the write sends the signed 32-bit word). Every press and release value is read strictly by channel kind: an empty or blank value, or number-like text on a number channel, writes nothing. These are the write rules W-32 to W-39, W-41, W-51, W-52, W-54, W-56, W-57 and W-59.
+  - 1.5.0 takes `writesOnPress` (default true; false: a press writes nothing and a pointer press arms the release) and `signedWord` (default false; with `bit` the write sends the signed 32-bit word). Every press and release value is read strictly by channel kind: an empty or blank value, or number-like text on a number channel, writes nothing. These are the write rules W-32 to W-39, W-41, W-51, W-52, W-54, W-56, W-57 and W-59.
   - 1.6.0 takes colour roles and macro numbers.
 - `regular-button` 1.2.0 takes `transparent`, `foregroundColor` and `backgroundColor`, which the Phoebus and EDM converters already write and viewers already read; 1.3.0 takes `icon`, an image on the button.
 - `related-display-button` 1.2.0 and `shell-command-button` 1.2.0 take `foregroundColor` and `backgroundColor`, which converters already wrote and viewers already read, with colour roles and macro numbers; `related-display-button` 1.3.0 takes `showIcon`.
 - `pv-checkbox`:
   - 1.1.0 takes `bit`, as `pv-button`, and `foregroundColor`, `fontSize`, `fontWeight` and `fontStyle` for its label. The Phoebus converter already writes them and viewers already read them.
-  - 1.2.0 takes `onValue` and `offValue` (a number or a string): with both stated the box is a three-state toggle that writes them, its state set by each readback. These are the write rules W-23 to W-26 and W-50; W-57 is the two-state box's.
+  - 1.2.0 takes `onValue` and `offValue` (a number or a string): with both stated the box is a three-state toggle that writes them, its state set by each readback. These are the write rules W-23 to W-26 and W-50; W-57 is the two-state box's, and W-61 the box's with `bit`.
   - 1.3.0 takes `backgroundColor` (the box) and `disconnectedStyle` (`toggle` or `plain`).
 - `pv-radio-group`:
   - 1.2.0 takes `variant` (`buttons` or `radio`), `items`, `itemsFromPV`, `selectedColor`, `foregroundColor` and `backgroundColor`. The Phoebus and EDM converters already write them and viewers already read them.

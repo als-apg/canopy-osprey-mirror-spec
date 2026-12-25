@@ -244,7 +244,7 @@
       "signedWord": {
         "type": "boolean",
         "default": false,
-        "description": "With bit 31: the write sends the word as a signed 32-bit value (bit 31 set is negative)."
+        "description": "With bit: the write sends the word as a signed 32-bit value (bit 31 set is negative)."
       },
       "onImage": {
         "type": "string",
@@ -261,7 +261,7 @@
       },
       "selectsPage": {
         "type": "object",
-        "description": "The page is page, selected at press; a pv-button without page selects nothing (offset is unused). A pv-button with no channel stated selects its page at press. Every operator activation (click or choice, including re-choosing the current item) selects a page of the tabs node target, synchronously at the act and before any write, confirmation or password step, whatever the write's outcome, including with writes off or refused. A channel that denies writes doesn't stop the selection. Not selected when the widget is disabled (enabled false) or when its stated channel is not connected.",
+        "description": "The page is page, selected at press, as the README defines press; a pv-button without page selects nothing (offset is unused). A pv-button with no channel stated selects its page at press. Every operator activation (click or choice, including re-choosing the current item) selects a page of the tabs node target, synchronously at the act and before any write, confirmation or password step, whatever the write's outcome, including with writes off or refused. A channel that denies writes doesn't stop the selection. Not selected when the widget is disabled (enabled false) or when its stated channel is not connected.",
         "required": [
           "target"
         ],
