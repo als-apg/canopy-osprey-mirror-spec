@@ -244,7 +244,7 @@
       "signedWord": {
         "type": "boolean",
         "default": false,
-        "description": "With bit: the write sends the word as a signed 32-bit value (bit 31 set is negative)."
+        "description": "With bit, on a scalar channel: the write sends the word as a signed 32-bit value (bit 31 set is negative)."
       },
       "onImage": {
         "type": "string",
